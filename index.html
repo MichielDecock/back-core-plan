@@ -59,12 +59,12 @@
   .strip button .i svg { display:block; margin:0 auto 2px; }
   .ex .ic { display:grid; place-items:center; }
   .win { align-items:center; }
-  details.sec > summary { list-style:none; display:flex; align-items:center; gap:8px; }
-  details.sec > summary::-webkit-details-marker { display:none; }
-  details.sec > summary h3 { flex:1; margin:0; }
-  details.sec > summary::after { content:"›"; font-size:1.4rem; color:var(--mute); transition:transform .15s; }
-  details.sec[open] > summary { margin-bottom:8px; }
-  details.sec[open] > summary::after { transform:rotate(90deg); }
+  details.sec > summary, details.fold > summary { list-style:none; display:flex; align-items:center; gap:8px; }
+  details.sec > summary::-webkit-details-marker, details.fold > summary::-webkit-details-marker { display:none; }
+  details.sec > summary h3, details.fold > summary h3 { flex:1; margin:0; }
+  details.sec > summary::after, details.fold > summary::after { content:"›"; font-size:1.4rem; color:var(--mute); transition:transform .15s; }
+  details.sec[open] > summary, details.fold[open] > summary { margin-bottom:8px; }
+  details.sec[open] > summary::after, details.fold[open] > summary::after { transform:rotate(90deg); }
   details.how { margin-top:4px; }
   details.how summary { font-weight:400; font-size:.8rem; color:var(--acc); }
   .vid a { color:var(--acc); text-decoration:none; font-weight:600; }
@@ -93,9 +93,8 @@
   <div class="strip" id="strip"></div>
   <div id="view"></div>
 
-  <div class="card rules">
-    <details>
-      <summary><i data-i="clipboard-list"></i> Ground rules</summary>
+  <details class="card fold rules">
+      <summary><h3><span><i data-i="clipboard-list"></i> Ground rules</span></h3></summary>
       <ul>
         <li><b>Time:</b> minimum 15 min, standard 20 min, never more than 30 min.</li>
         <li><b>Pain:</b> mild muscle effort is fine. Sharp pain, or leg symptoms getting worse, means stop that exercise and skip it.</li>
@@ -103,12 +102,10 @@
         <li><b>Neutral spine:</b> keep the natural curve of your lower back. Don't force it flat or arched.</li>
         <li><b>Progress</b> only at the start of a new 4-week cycle.</li>
       </ul>
-    </details>
-  </div>
+  </details>
 
-  <div class="card">
-    <details>
-      <summary><i data-i="trending-up"></i> 4-week cycle and progression</summary>
+  <details class="card fold">
+      <summary><h3><span><i data-i="trending-up"></i> 4-week cycle and progression</span></h3></summary>
       <table>
         <tr><td>Week 1</td><td>Variant A</td><td>Learn the movements. Easy effort.</td></tr>
         <tr><td>Week 2</td><td>Variant B</td><td>Slightly harder variants.</td></tr>
@@ -120,8 +117,7 @@
       <ol><li>+1 round (4 instead of 3)</li><li>+5 s on every hold</li><li>+2 reps on every rep-based exercise</li><li>then holds and reps alternate again, up to a maximum level (4 rounds, +20 s on holds, +6 reps)</li></ol>
       <p>Mobility and active-recovery days, and the circuit's 30 s work time, don't change.</p>
       <p>If a level is too hard, tap <b>Make easier</b>. It lowers the current cycle by one step, and the plan steps up again at the start of the next cycle. If it feels easy, <b>Make harder</b> adds a step now, and the next cycle continues from that higher level.</p>
-    </details>
-  </div>
+  </details>
 </main>
 
 <script>
