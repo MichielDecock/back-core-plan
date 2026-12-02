@@ -48,6 +48,7 @@
   .checks label { width:32px; height:32px; }
   .checks input { display:none; }
   .checks span { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:2px solid var(--line); cursor:pointer; font-size:.8rem; color:var(--mute); }
+  .checks input:disabled + span { opacity:.35; cursor:default; }
   .checks input:checked + span { background:var(--ok); border-color:var(--ok); color:#fff; }
   .ic-svg { vertical-align:-3px; flex:none; }
   i[data-i] { display:inline-block; font-style:normal; }
@@ -324,7 +325,16 @@ function describe(L){
 const $ = s => document.querySelector(s);
 const doneKey = () => `done:${today}:${sel}:w${viewWeek}:L${levelFor(cycle)}:${mode}`;
 const state = () => store.get(doneKey(), {});
-function setDone(id, on){ const s = state(); s[id] = on; store.set(doneKey(), s); render(); }
+function setDone(id, on){
+  const s = state(), m = id.match(/^(.+):(\d+)$/);
+  s[id] = on;
+  if (m) {
+    const base = m[1], n = +m[2];
+    if (on && n > 0 && !s[base+":"+(n-1)]) s[id] = false;          // rounds must be done in order
+    if (!on) for (let k = n+1; s[base+":"+k] !== undefined; k++) s[base+":"+k] = false;  // unticking clears later rounds
+  }
+  store.set(doneKey(), s); render();
+}
 
 function ringSVG(p){
   const r = 30, c = 2*Math.PI*r;
@@ -338,7 +348,7 @@ function exRow(id, icon, name, amt, nChecks, note){
   const ids = nChecks ? Array.from({length:nChecks}, (_,i)=>id+":"+i) : [id];
   const all = ids.every(k=>s[k]);
   const tip = explain(name);
-  const boxes = ids.map((k,i)=>`<label><input type="checkbox" data-id="${k}" ${s[k]?"checked":""}><span>${nChecks?i+1:"✓"}</span></label>`).join("");
+  const boxes = ids.map((k,i)=>`<label><input type="checkbox" data-id="${k}" ${s[k]?"checked":""} ${nChecks && i>0 && !s[ids[i-1]] ? "disabled" : ""}><span>${nChecks?i+1:"✓"}</span></label>`).join("");
   return `<div class="ex ${all?"done":""}"><div class="ic">${ic(icon,22)}</div>
     <div class="t"><b>${name}</b><span>${amt}${note?" · "+note:""}</span>${tip?`<details class="how" data-n="${name}" ${openHow.has(name)?"open":""}><summary>How to</summary><p>${tip}</p><p class="vid">${videoLinks(name)}</p></details>`:""}</div><div class="checks">${boxes}</div></div>`;
 }
