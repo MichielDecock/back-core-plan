@@ -111,7 +111,7 @@
       </table>
       <p>The plan moves on only when you finish a session, and unlocks one new session per day. If you skip a day, the same session is offered again, so nothing is skipped.</p>
       <p>After week 4, a new cycle starts and the plan adds one step by itself, in this order:</p>
-      <ol><li>+1 round (4 instead of 3)</li><li>+5 s on every hold</li><li>+2 reps on every rep-based exercise</li><li>then holds and reps alternate again</li></ol>
+      <ol><li>+1 round (4 instead of 3)</li><li>+5 s on every hold</li><li>+2 reps on every rep-based exercise</li><li>then holds and reps alternate again, up to a maximum level (4 rounds, +20 s on holds, +6 reps)</li></ol>
       <p>Mobility and active-recovery days, and the circuit's 30 s work time, don't change.</p>
       <p>If a level is too hard, tap <b>Make easier</b>. It lowers the current cycle by one step, and the plan steps up again at the start of the next cycle. If it feels easy, <b>Make harder</b> adds a step now, and the next cycle continues from that higher level.</p>
     </details>
@@ -306,9 +306,10 @@ const variantFor = (slot) => viewWeek < 3 ? VARS[viewWeek] : VARS[(slot + sel) %
 // Steps in order: +1 round, +5 s holds, +2 reps, +5 s holds, +2 reps, ...
 // An easing is stored per cycle, so the next cycle steps up again from the eased level.
 const adjAll = () => store.get("adj", {});
+const MAX_LEVEL = 8;   // +1 round, +20 s holds, +6 reps
 function levelFor(c){
   const adj = adjAll(); let L = 0;
-  for (let k = 1; k <= c; k++){ L = Math.max(0, (k === 1 ? 0 : L + 1) + (adj[k] || 0)); }
+  for (let k = 1; k <= c; k++){ L = Math.min(MAX_LEVEL, Math.max(0, (k === 1 ? 0 : L + 1) + (adj[k] || 0))); }
   return L;
 }
 const levelBonus = L => ({ round: L >= 1 ? 1 : 0, holds: Math.floor(L/2), reps: Math.max(0, Math.floor((L-1)/2)) });
@@ -411,9 +412,9 @@ function render(){
       ${warn(`inc${L}`, increased, `<b>Difficulty increased this cycle</b> (${describe(L)}). Take it slow. If it's too hard, or you get sharp pain or leg symptoms, tap "Make easier". The plan steps up again next cycle.`)}
       ${warn(`down${adjC}`, adjC < 0, "You eased this cycle. The plan will increase the difficulty again next cycle.")}
       ${warn(`up${adjC}`, adjC > 0, "You made this cycle harder. Build up carefully and stop if you get sharp pain or leg symptoms. Next cycle continues from this level.")}
-      <div class="row seg"><span class="lvl">Level ${L}: ${describe(L)}</span>
+      <div class="row seg"><span class="lvl">Level ${L}${L >= MAX_LEVEL ? " (max)" : ""}: ${describe(L)}</span>
         <button data-e="down" ${canEase?"":"disabled style='opacity:.4'"}>Make easier</button>
-        <button data-e="up">Make harder</button>
+        <button data-e="up" ${L >= MAX_LEVEL ? "disabled style='opacity:.4'" : ""}>Make harder</button>
         ${adjC !== 0 ? `<button data-e="reset">Back to plan</button>` : ""}</div></div>`;
   const mTabs = [["standard","Standard 20 min"],["minimum","Minimum 15 min"]].map(m=>`<button class="${m[0]===mode?"on":""}" data-m="${m[0]}" ${isStretch?"disabled style='opacity:.4'":""}>${m[1]}</button>`).join("");
 
@@ -442,10 +443,8 @@ function render(){
     const adj = adjAll();
     if (el.dataset.e === "reset") { delete adj[cycle]; }
     else if (el.dataset.e === "up") {
-      if (!confirm("Make this cycle harder? Only do this if the current level feels easy and pain-free. The plan will continue from this level next cycle.")) return;
       adj[cycle] = (adj[cycle] || 0) + 1;
     } else {
-      if (!confirm("Make this cycle easier? Use this if the current level is too hard or causes pain. The plan will step up again next cycle.")) return;
       adj[cycle] = (adj[cycle] || 0) - 1;
     }
     store.set("adj", adj); render(); });
