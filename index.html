@@ -54,6 +54,7 @@
   .win { align-items:center; }
   details.how { margin-top:4px; }
   details.how summary { font-weight:400; font-size:.8rem; color:var(--acc); }
+  .vid a { color:var(--acc); text-decoration:none; font-weight:600; }
   details.how p { margin:4px 0 2px; font-size:.85rem; color:var(--ink); }
   .cue { background:rgba(42,125,225,.1); border-radius:10px; padding:8px 12px; font-size:.9rem; margin-top:8px; }
   .stop { border-left:5px solid var(--warn); }
@@ -209,10 +210,19 @@ const EXPLAIN = [
   [/(spinal|supine) twist/i, "Lie on your back, knees bent. Drop both knees gently to one side while keeping your shoulders on the floor. Breathe, then switch. Go only as far as is comfortable."],
   [/calf stretch/i, "Stand facing a wall, one foot back with the heel down and the leg straight. Lean forward until you feel the calf stretch."]
 ];
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+function videoLinks(name){
+  const q = name.replace(/\(.*?\)/g,"").trim() + " exercise how to";
+  const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  let h = `<a href="${url}" target="_blank" rel="noopener">${ic("circle-play",14)} Watch on YouTube</a>`;
+  if (IS_IOS) h += ` · <a href="brave://open-url?url=${encodeURIComponent(url)}">Open in Brave</a>`;
+  return h;
+}
 const openHow = new Set();
 function explain(name){ const m = EXPLAIN.find(e=>e[0].test(name)); return m ? m[1] : ""; }
 
 const ICONS = {
+  "circle-play": `<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" />`,
   "target": `<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" />`,
   "mountain": `<path d="m8 3 4 8 5-5 5 15H2z" />`,
   "rotate-cw": `<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" />`,
@@ -269,7 +279,7 @@ function exRow(id, icon, name, amt, nChecks, note){
   const tip = explain(name);
   const boxes = ids.map((k,i)=>`<label><input type="checkbox" data-id="${k}" ${s[k]?"checked":""}><span>${nChecks?i+1:"✓"}</span></label>`).join("");
   return `<div class="ex ${all?"done":""}"><div class="ic">${ic(icon,22)}</div>
-    <div class="t"><b>${name}</b><span>${amt}${note?" · "+note:""}</span>${tip?`<details class="how" data-n="${name}" ${openHow.has(name)?"open":""}><summary>How to</summary><p>${tip}</p></details>`:""}</div><div class="checks">${boxes}</div></div>`;
+    <div class="t"><b>${name}</b><span>${amt}${note?" · "+note:""}</span>${tip?`<details class="how" data-n="${name}" ${openHow.has(name)?"open":""}><summary>How to</summary><p>${tip}</p><p class="vid">${videoLinks(name)}</p></details>`:""}</div><div class="checks">${boxes}</div></div>`;
 }
 
 function render(){
