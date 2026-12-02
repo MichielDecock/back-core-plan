@@ -20,7 +20,7 @@
   .strip button { flex:1; border:0; border-radius:12px; padding:8px 0; background:var(--card); color:var(--ink); cursor:pointer; font-size:.75rem; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .strip button .i { display:block; font-size:1.3rem; }
   .strip button.sel { outline:3px solid var(--acc); }
-  .strip button.today { background:var(--acc); color:#fff; }
+  .strip button.today { font-weight:700; box-shadow:inset 0 -4px 0 var(--acc); }
   .hero { display:flex; gap:16px; align-items:center; }
   .hero .big { font-size:3rem; }
   .hero h2 { margin:0; font-size:1.25rem; }
@@ -47,10 +47,9 @@
   .ic-svg { vertical-align:-3px; flex:none; }
   i[data-i] { display:inline-block; font-style:normal; }
   i[data-i] .ic-svg { vertical-align:-4px; }
-  .hero .big { color:var(--acc); }
   .hero .big svg { display:block; }
   .strip button .i svg { display:block; margin:0 auto 2px; }
-  .ex .ic { color:var(--acc); display:grid; place-items:center; }
+  .ex .ic { display:grid; place-items:center; }
   .win { align-items:center; }
   details.how { margin-top:4px; }
   details.how summary { font-weight:400; font-size:.8rem; color:var(--acc); }
@@ -240,7 +239,14 @@ const ICONS = {
   "lightbulb": `<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" />`,
   "bone": `<path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z" />`
 };
-const ic = (n, size=20) => `<svg class="ic-svg" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const COLORS = {
+  "target":"#e5484d", "mountain":"#f0932b", "rotate-cw":"#8e4ec6", "footprints":"#2e9e6b",
+  "flame":"#d6409f", "flower-2":"#12a5a5", "heart-pulse":"#2a7de1",
+  "sun":"#f5b50a", "snowflake":"#4aa8e8", "lightbulb":"#f5b50a", "triangle-alert":"#d9534f",
+  "party-popper":"#d6409f", "circle-play":"#e5484d", "clipboard-list":"#8e4ec6",
+  "trending-up":"#2e9e6b", "bone":"#2a7de1", "timer":"#6b7785"
+};
+const ic = (n, size=20) => `<svg class="ic-svg" style="color:${COLORS[n]||"currentColor"}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
 const store = {
   get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
