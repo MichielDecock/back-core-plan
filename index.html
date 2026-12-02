@@ -16,6 +16,10 @@
   header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
   header small { color:var(--mute); }
   .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .weeknav { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.9rem; flex-wrap:wrap; }
+  .weeknav button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:4px 12px; cursor:pointer; }
+  .weeknav button:disabled { opacity:.35; cursor:default; }
+  .weeknav .back { color:var(--acc); border-color:var(--acc); }
   .strip { display:flex; gap:6px; margin-bottom:14px; }
   .strip button { flex:1; border:0; border-radius:12px; padding:8px 0; background:var(--card); color:var(--ink); cursor:pointer; font-size:.75rem; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .strip button .i { display:block; font-size:1.3rem; }
@@ -72,6 +76,7 @@
     <button class="reset" id="restart">Restart at Day 1</button>
   </header>
 
+  <div class="weeknav" id="weeknav"></div>
   <div class="strip" id="strip"></div>
   <div id="view"></div>
 
@@ -272,7 +277,8 @@ const week = Math.floor(elapsed/7) % 4;
 const cycle = Math.floor(elapsed/28) + 1;
 let sel = todayIdx;
 let variant = ["A","B","C","A"][week];
-const wkVariantLabel = ["A","B","C","Mix (pick A/B/C yourself)"][week];
+let viewWeek = week;
+const WK_LABEL = ["Variant A","Variant B","Variant C","Mix (pick A/B/C yourself)"];
 
 const $ = s => document.querySelector(s);
 const doneKey = () => `done:${today}:${sel}:${variant}:${mode}`;
@@ -353,12 +359,14 @@ function render(){
 
   $("#strip").innerHTML = DAYS.map((x,i)=>
     `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx?"today":""}"><span class="i">${ic(x.icon,22)}</span>Day ${i+1}</button>`).join("");
-  $("#sub").textContent = `Cycle ${cycle} · Week ${week+1} of 4 · Suggested: ${wkVariantLabel}`;
+  $("#sub").textContent = `Cycle ${cycle} · ${WK_LABEL[viewWeek]}`;
+  $("#weeknav").innerHTML = `<button data-w="-1" ${viewWeek===0?"disabled":""}>‹</button><b>Week ${viewWeek+1} of 4${viewWeek===week?" (this week)":" (preview)"}</b><button data-w="1" ${viewWeek===3?"disabled":""}>›</button>${viewWeek!==week?'<button class="back" data-w="now">Back to this week</button>':""}`;
 
   document.querySelectorAll("details.how").forEach(el=>el.ontoggle=()=>el.open?openHow.add(el.dataset.n):openHow.delete(el.dataset.n));
   document.querySelectorAll("[data-id]").forEach(el=>el.onchange=()=>setDone(el.dataset.id, el.checked));
   document.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>{ variant=el.dataset.v; render(); });
   document.querySelectorAll("[data-m]").forEach(el=>el.onclick=()=>{ mode=el.dataset.m; store.set("mode",mode); render(); });
+  document.querySelectorAll("[data-w]").forEach(el=>el.onclick=()=>{ viewWeek = el.dataset.w==="now" ? week : viewWeek+ +el.dataset.w; variant = ["A","B","C","A"][viewWeek]; render(); });
   document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{ sel=+el.dataset.d; render(); });
 }
 
