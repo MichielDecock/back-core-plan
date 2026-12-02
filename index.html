@@ -56,9 +56,7 @@
   .vid a { color:var(--acc); text-decoration:none; font-weight:600; }
   details.how p { margin:4px 0 2px; font-size:.85rem; color:var(--ink); }
   .cue { background:rgba(42,125,225,.1); border-radius:10px; padding:8px 12px; font-size:.9rem; margin-top:8px; }
-  .stop { border-left:5px solid var(--warn); }
-  .stop h3 { color:var(--warn); }
-  .stop ul, .rules ul { margin:6px 0 0; padding-left:20px; }
+  .rules ul { margin:6px 0 0; padding-left:20px; }
   details summary { cursor:pointer; font-weight:600; }
   table { width:100%; border-collapse:collapse; font-size:.9rem; }
   td, th { text-align:left; padding:6px 4px; border-top:1px solid var(--line); }
@@ -77,17 +75,6 @@
   <div class="strip" id="strip"></div>
   <div id="view"></div>
 
-  <div class="card stop">
-    <h3><span><i data-i="triangle-alert"></i> Stop and call a doctor if you notice</span></h3>
-    <ul>
-      <li>Numbness or weakness in the leg or foot getting worse</li>
-      <li>Numbness in the groin or saddle area</li>
-      <li>Any change in bladder or bowel control</li>
-      <li>Severe pain that doesn't ease with rest</li>
-    </ul>
-    <p style="color:var(--mute);font-size:.9rem;margin-bottom:0">Your physio knows the nerve is recovering. Tell them if the numbness or strength changes noticeably.</p>
-  </div>
-
   <div class="card rules">
     <details>
       <summary><i data-i="clipboard-list"></i> Ground rules</summary>
@@ -97,7 +84,6 @@
         <li><b>Move slowly and with control.</b> Breathe out on the effort. Never hold your breath.</li>
         <li><b>Neutral spine:</b> keep the natural curve of your lower back. Don't force it flat or arched.</li>
         <li><b>Progress</b> only at the start of a new 4-week cycle.</li>
-        <li><b>Running:</b> paused for now. Check with your physio before adding it back.</li>
       </ul>
     </details>
   </div>
@@ -157,17 +143,40 @@ const DAYS = [
       B:[["Dead bug","6 per side"],["Prone arm lifts","8"],["Hamstring stretch","20 s per side"]],
       C:[["Clamshells","10 per side"],["Cat-camel","10"],["Supine twist","20 s per side"]]}}
 ];
-const WARMUP = [["Cat-camel","40 s","On hands and knees, slowly round and arch your back."],
-  ["Hip circles","40 s","On hands and knees, draw slow circles with each knee."],
-  ["Thoracic rotation","40 s","One hand behind your head, rotate that elbow up toward the ceiling. Switch sides halfway."],
-  ["Glute bridge (easy)","8 slow reps",""],
-  ["Marching on the spot","40 s","Slow knee lifts with an upright posture."]];
-const COOLDOWN = [["Child's pose","40 s"],["Supine knee-to-chest (one leg at a time)","40 s"],
-  ["Figure-4 glute stretch (lying)","40 s"],["Hamstring stretch with a towel","40 s"],["Gentle supine twist","40 s"]];
+const WARMUP = {
+  A:[["Cat-camel","40 s","On hands and knees, slowly round and arch your back."],
+     ["Hip circles","40 s","On hands and knees, draw slow circles with each knee."],
+     ["Thoracic rotation","40 s","One hand behind your head, rotate that elbow up toward the ceiling. Switch sides halfway."],
+     ["Glute bridge (easy)","8 slow reps",""],
+     ["Marching on the spot","40 s","Slow knee lifts with an upright posture."]],
+  B:[["Pelvic tilts (lying)","40 s",""],
+     ["Rock-backs (hands and knees)","40 s",""],
+     ["Open-book rotation","40 s","Switch sides halfway."],
+     ["Glute bridge (easy)","8 slow reps",""],
+     ["Standing weight shifts","40 s",""]],
+  C:[["Supine marching","40 s",""],
+     ["Thread-the-needle","40 s","Switch sides halfway."],
+     ["Hip circles","40 s","On hands and knees."],
+     ["Bird-dog (easy, no hold)","6 per side",""],
+     ["Marching on the spot","40 s",""]]
+};
+const COOLDOWN = {
+  A:[["Child's pose","40 s"],["Supine knee-to-chest (one leg at a time)","40 s"],
+     ["Figure-4 glute stretch (lying)","40 s"],["Hamstring stretch with a towel","40 s"],["Gentle supine twist","40 s"]],
+  B:[["Child's pose with side reach","40 s"],["Both knees to chest (rock gently)","40 s"],
+     ["Pigeon (gentle)","40 s"],["Seated hamstring stretch","40 s"],["Open-book rotation","40 s"]],
+  C:[["Cat-camel (slow)","40 s"],["Thread-the-needle","40 s"],
+     ["Figure-4 glute stretch (lying)","40 s"],["Calf stretch against a wall","40 s"],["Supine spinal twist (gentle)","40 s"]]
+};
 
 
 const EXPLAIN = [
   [/slow dead bug/i, "Lie on your back, hips and knees bent at 90°, a towel under each heel. Slowly slide one heel away along the floor while the opposite arm reaches overhead. Return and switch. Keep your lower back in light contact with the mat."],
+  [/supine marching/i, "Lie on your back, knees bent, feet flat. Slowly lift one foot a few centimetres, set it down, and alternate, like marching. Keep your lower back still and your belly lightly tight."],
+  [/pelvic tilts?/i, "Lie on your back, knees bent. Gently flatten your lower back toward the floor by tightening your belly, then let it return to a small natural curve. Slow, small movements."],
+  [/rock-backs/i, "On hands and knees, slowly sit your hips back toward your heels, keeping your back neutral, then return. Go only as far as is comfortable."],
+  [/standing weight shifts/i, "Stand tall, feet hip-width apart, knees soft. Slowly shift your weight to one foot, then the other, keeping your hips level and your posture upright."],
+  [/both knees to chest/i, "Lie on your back and gently draw both knees toward your chest. Rock very slightly side to side or hold still. Stop if it pinches your back."],
   [/dead bug/i, "Lie on your back, arms pointing at the ceiling, hips and knees bent at 90°. Slowly lower the opposite arm and leg toward the floor, breathing out. Return and switch. Arms-only version: keep the legs still and move just the arms. Your lower back stays in light contact with the mat."],
   [/forearm plank on knees/i, "On forearms and knees, elbows under shoulders. Form a straight line from knees to head, and tighten your belly. Don't let your hips sag or your lower back arch. Breathe steadily."],
   [/forearm plank/i, "On forearms and toes, elbows under shoulders. Keep a straight line from head to heels, belly tight, glutes squeezed. Don't let your hips sag or your lower back arch. Breathe steadily."],
@@ -304,7 +313,7 @@ function render(){
   let warm = "";
   if (hasWarm){
     warm = `<div class="card"><h3>1 · Warm-up <em>${mode==="standard"?4:3} min</em></h3>` +
-      WARMUP.map((w,i)=>{ tick("w"+i); return exRow("w"+i, "sun", w[0], w[1], 0, w[2]); }).join("") + `</div>`;
+      WARMUP[variant].map((w,i)=>{ tick("w"+i); return exRow("w"+i, "sun", w[0], w[1], 0, w[2]); }).join("") + `</div>`;
   }
 
   const list = d.v[variant];
@@ -323,7 +332,7 @@ function render(){
   let cool = "";
   if (hasCool){
     cool = `<div class="card"><h3>3 · Cool-down <em>${mode==="standard"?4:3} min</em></h3>` +
-      COOLDOWN.map((w,i)=>{ tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</div>`;
+      COOLDOWN[variant].map((w,i)=>{ tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</div>`;
   }
 
   const p = total ? done/total : 0;
