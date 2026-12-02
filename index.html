@@ -109,7 +109,7 @@
       <p>After week 4, a new cycle starts and the plan adds one step by itself, in this order:</p>
       <ol><li>+1 round (4 instead of 3)</li><li>+5 s on every hold</li><li>+2 reps on every rep-based exercise</li><li>then holds and reps alternate again</li></ol>
       <p>Mobility and active-recovery days, and the circuit's 30 s work time, don't change.</p>
-      <p>If a level is too hard, tap <b>Make easier</b>. It lowers the current cycle by one step, and the plan steps up again at the start of the next cycle.</p>
+      <p>If a level is too hard, tap <b>Make easier</b>. It lowers the current cycle by one step, and the plan steps up again at the start of the next cycle. If it feels easy, <b>Make harder</b> adds a step now, and the next cycle continues from that higher level.</p>
     </details>
   </div>
 </main>
@@ -381,9 +381,11 @@ function render(){
   const diff = `<div class="diff">
       ${increased ? `<div class="warn">${ic("triangle-alert",16)} <span><b>Difficulty increased this cycle</b> (${describe(L)}). Take it slow. If it's too hard, or you get sharp pain or leg symptoms, tap "Make easier". The plan steps up again next cycle.</span></div>` : ""}
       ${adjC < 0 ? `<div class="warn">${ic("triangle-alert",16)} <span>You eased this cycle. The plan will increase the difficulty again next cycle.</span></div>` : ""}
+      ${adjC > 0 ? `<div class="warn">${ic("triangle-alert",16)} <span>You made this cycle harder. Build up carefully and stop if you get sharp pain or leg symptoms. Next cycle continues from this level.</span></div>` : ""}
       <div class="row seg"><span class="lvl">Level ${L}: ${describe(L)}</span>
         <button data-e="down" ${canEase?"":"disabled style='opacity:.4'"}>Make easier</button>
-        ${adjC < 0 ? `<button data-e="reset">Back to plan</button>` : ""}</div></div>`;
+        <button data-e="up">Make harder</button>
+        ${adjC !== 0 ? `<button data-e="reset">Back to plan</button>` : ""}</div></div>`;
   const mTabs = [["standard","Standard 20 min"],["minimum","Minimum 15 min"]].map(m=>`<button class="${m[0]===mode?"on":""}" data-m="${m[0]}" ${isStretch?"disabled style='opacity:.4'":""}>${m[1]}</button>`).join("");
 
   $("#view").innerHTML = `
@@ -409,7 +411,10 @@ function render(){
   document.querySelectorAll("[data-e]").forEach(el=>el.onclick=()=>{
     const adj = adjAll();
     if (el.dataset.e === "reset") { delete adj[cycle]; }
-    else {
+    else if (el.dataset.e === "up") {
+      if (!confirm("Make this cycle harder? Only do this if the current level feels easy and pain-free. The plan will continue from this level next cycle.")) return;
+      adj[cycle] = (adj[cycle] || 0) + 1;
+    } else {
       if (!confirm("Make this cycle easier? Use this if the current level is too hard or causes pain. The plan will step up again next cycle.")) return;
       adj[cycle] = (adj[cycle] || 0) - 1;
     }
