@@ -240,6 +240,7 @@ const openHow = new Set();
 function explain(name){ const m = EXPLAIN.find(e=>e[0].test(name)); return m ? m[1] : ""; }
 
 const ICONS = {
+  "circle-check": `<circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" />`,
   "pose-plank": `<circle cx="4.5" cy="10" r="1.7"/><path d="M7.5 12.5 21 16.5"/><path d="M8 12.5V18"/><path d="M21 16.5V19"/><path d="M3 19.5h19"/>`,
   "pose-bridge": `<circle cx="3.8" cy="16.5" r="1.6"/><path d="M6.5 18 12 11l5 2 1 6"/><path d="M3 19.5h19"/>`,
   "pose-sideplank": `<circle cx="5" cy="9" r="1.7"/><path d="M7.5 12 20.5 18"/><path d="M7.5 12V18"/><path d="M7.5 12 10.5 7"/><path d="M3 19.5h19"/>`,
@@ -269,7 +270,7 @@ const COLORS = {
   "pose-plank":"#e5484d", "pose-bridge":"#f0932b", "pose-sideplank":"#8e4ec6", "pose-balance":"#2e9e6b",
   "pose-birddog":"#d6409f", "pose-child":"#12a5a5", "pose-walk":"#2a7de1",
   "sun":"#f5b50a", "snowflake":"#4aa8e8", "lightbulb":"#f5b50a", "triangle-alert":"#d9534f",
-  "party-popper":"#d6409f", "circle-play":"#e5484d", "clipboard-list":"#8e4ec6",
+  "party-popper":"#d6409f", "circle-play":"#e5484d", "circle-check":"#2e9e6b", "clipboard-list":"#8e4ec6",
   "trending-up":"#2e9e6b", "bone":"#2a7de1", "timer":"#6b7785"
 };
 const ic = (n, size=20) => `<svg class="ic-svg" style="color:${COLORS[n]||"currentColor"}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -364,34 +365,37 @@ function render(){
   const hasCool = sel !== 5 && sel !== 6;
   const s = state();
   let total = 0, done = 0;
-  const tick = id => { total++; if (s[id]) done++; };
+  const sec = {w:[0,0], m:[0,0], c:[0,0]};
+  const tick = id => { total++; sec[id[0]][0]++; if (s[id]) { done++; sec[id[0]][1]++; } };
   const step = n => hasWarm ? n+1 : n;
 
   let warm = "";
   if (hasWarm){
-    warm = `<div class="card"><h3>1 · Warm-up <em>${mode==="standard"?4:3} min</em></h3>` +
+    warm = `<div class="card"><h3><span>1 · Warm-up @@w@@</span> <em>${mode==="standard"?4:3} min</em></h3>` +
       WARMUP[variantFor(sel)].map((_,i)=>{ const w = WARMUP[variantFor(i)][i]; tick("w"+i); return exRow("w"+i, "sun", w[0], w[1], 0, w[2]); }).join("") + `</div>`;
   }
 
   const list = d.v.A.map((_,i)=>d.v[variantFor(i)][i]);
   let main;
   if (isStretch){
-    main = `<div class="card"><h3>Stretches <em>30-45 s per side</em></h3>` +
+    main = `<div class="card"><h3><span>Stretches @@m@@</span> <em>30-45 s per side</em></h3>` +
       list.map((e,i)=>{ tick("m"+i); return exRow("m"+i, d.icon, e[0], e[1]||"30-45 s per side", 0); }).join("") +
       `<div class="cue">${ic("lightbulb",16)} ${d.cue}</div></div>`;
   } else {
-    const title = d.type === "circuit" ? `Circuit <em>${rounds} rounds · 30 s on / 20 s off</em>` : `Main block <em>${rounds} rounds · about 30 s rest</em>`;
-    main = `<div class="card"><h3>${step(1)} · ${title}</h3>` +
+    const title = `<span>${step(1)} · ${d.type === "circuit" ? "Circuit" : "Main block"} @@m@@</span> <em>${rounds} rounds · ${d.type === "circuit" ? "30 s on / 20 s off" : "about 30 s rest"}</em>`;
+    main = `<div class="card"><h3>${title}</h3>` +
       list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, d.icon, e[0], bump(e[1], bonus, prog), rounds); }).join("") +
       `<div class="cue">${ic("lightbulb",16)} ${d.cue}</div></div>`;
   }
 
   let cool = "";
   if (hasCool){
-    cool = `<div class="card"><h3>3 · Cool-down <em>${mode==="standard"?4:3} min</em></h3>` +
+    cool = `<div class="card"><h3><span>3 · Cool-down @@c@@</span> <em>${mode==="standard"?4:3} min</em></h3>` +
       COOLDOWN[variantFor(sel)].map((_,i)=>{ const w = COOLDOWN[variantFor(i+1)][i]; tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</div>`;
   }
 
+  const badge = k => sec[k][0] && sec[k][0] === sec[k][1] ? ic("circle-check",18) : "";
+  const fill = h => h.replace(/@@([wmc])@@/g, (_, k) => badge(k));
   const p = total ? done/total : 0;
   const adjC = adjAll()[cycle] || 0, canEase = L > 0;
   const increased = cycle > 1 && L > levelFor(cycle-1);
@@ -416,7 +420,7 @@ function render(){
       <div class="row seg">${mTabs}</div>
     </div>
     <div class="card win ${p===1?"show":""}">${ic("party-popper",20)} Done for today! Well done.</div>
-    ${warm}${main}${cool}`;
+    ${fill(warm)}${fill(main)}${fill(cool)}`;
 
   $("#strip").innerHTML = DAYS.map((x,i)=>
     `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx?"today":""}"><span class="i">${ic(x.icon,22)}</span>Day ${i+1}</button>`).join("");
