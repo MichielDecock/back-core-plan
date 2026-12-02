@@ -59,6 +59,12 @@
   .strip button .i svg { display:block; margin:0 auto 2px; }
   .ex .ic { display:grid; place-items:center; }
   .win { align-items:center; }
+  details.sec > summary { list-style:none; display:flex; align-items:center; gap:8px; }
+  details.sec > summary::-webkit-details-marker { display:none; }
+  details.sec > summary h3 { flex:1; margin:0; }
+  details.sec > summary::after { content:"›"; font-size:1.4rem; color:var(--mute); transition:transform .15s; }
+  details.sec[open] > summary { margin-bottom:8px; }
+  details.sec[open] > summary::after { transform:rotate(90deg); }
   details.how { margin-top:4px; }
   details.how summary { font-weight:400; font-size:.8rem; color:var(--acc); }
   .vid a { color:var(--acc); text-decoration:none; font-weight:600; }
@@ -233,6 +239,7 @@ function videoLinks(name){
   return h;
 }
 const openHow = new Set();
+const closedSec = new Set();
 const STRETCHY = /child|figure-4|hamstring stretch|hip flexor|knee-to-chest|knees to chest|pigeon|quad stretch|open-book|thread|twist|calf stretch/i;
 function explain(name){
   const m = EXPLAIN.find(e=>e[0].test(name));
@@ -377,29 +384,29 @@ function render(){
 
   let warm = "";
   if (hasWarm){
-    warm = `<div class="card"><h3><span>1 · Warm-up @@w@@</span> <em>${mode==="standard"?4:3} min</em></h3>` +
-      WARMUP[variantFor(sel)].map((_,i)=>{ const w = WARMUP[variantFor(i)][i]; tick("w"+i); return exRow("w"+i, "sun", w[0], w[1], 0, w[2]); }).join("") + `</div>`;
+    warm = `<details class="card sec" data-s="w" @@open:w@@><summary><h3><span>1 · Warm-up @@w@@</span> <em>${mode==="standard"?4:3} min</em></h3></summary>` +
+      WARMUP[variantFor(sel)].map((_,i)=>{ const w = WARMUP[variantFor(i)][i]; tick("w"+i); return exRow("w"+i, "sun", w[0], w[1], 0, w[2]); }).join("") + `</details>`;
   }
 
   const list = d.v.A.map((_,i)=>d.v[variantFor(i)][i]);
   let main;
   if (isStretch){
-    main = `<div class="card"><h3><span>Stretches @@m@@</span> <em>30-45 s per side</em></h3>` +
-      list.map((e,i)=>{ tick("m"+i); return exRow("m"+i, d.icon, e[0], e[1]||"30-45 s per side", 0); }).join("") + `</div>`;
+    main = `<details class="card sec" data-s="m" @@open:m@@><summary><h3><span>Stretches @@m@@</span> <em>30-45 s per side</em></h3></summary>` +
+      list.map((e,i)=>{ tick("m"+i); return exRow("m"+i, d.icon, e[0], e[1]||"30-45 s per side", 0); }).join("") + `</details>`;
   } else {
     const title = `<span>${step(1)} · ${d.type === "circuit" ? "Circuit" : "Main block"} @@m@@</span> <em>${rounds} rounds · ${d.type === "circuit" ? "30 s on / 20 s off" : "about 30 s rest"}</em>`;
-    main = `<div class="card"><h3>${title}</h3>` +
-      list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, d.icon, e[0], bump(e[1], bonus, prog), rounds); }).join("") + `</div>`;
+    main = `<details class="card sec" data-s="m" @@open:m@@><summary><h3>${title}</h3></summary>` +
+      list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, d.icon, e[0], bump(e[1], bonus, prog), rounds); }).join("") + `</details>`;
   }
 
   let cool = "";
   if (hasCool){
-    cool = `<div class="card"><h3><span>3 · Cool-down @@c@@</span> <em>${mode==="standard"?4:3} min</em></h3>` +
-      COOLDOWN[variantFor(sel)].map((_,i)=>{ const w = COOLDOWN[variantFor(i+1)][i]; tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</div>`;
+    cool = `<details class="card sec" data-s="c" @@open:c@@><summary><h3><span>3 · Cool-down @@c@@</span> <em>${mode==="standard"?4:3} min</em></h3></summary>` +
+      COOLDOWN[variantFor(sel)].map((_,i)=>{ const w = COOLDOWN[variantFor(i+1)][i]; tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</details>`;
   }
 
   const badge = k => sec[k][0] && sec[k][0] === sec[k][1] ? okIcon(18) : "";
-  const fill = h => h.replace(/@@([wmc])@@/g, (_, k) => badge(k));
+  const fill = h => h.replace(/@@open:([wmc])@@/g, (_, k) => closedSec.has(sel+":"+k) ? "" : "open").replace(/@@([wmc])@@/g, (_, k) => badge(k));
   const p = total ? done/total : 0;
   const isCurrent = sel === todayIdx && viewWeek === week;
   if (isCurrent && p === 1 && log[planIdx] === undefined) { log[planIdx] = today; store.set("log", log); }
@@ -436,6 +443,7 @@ function render(){
   $("#sub").textContent = `Cycle ${cycle} · ${WK_LABEL[viewWeek]}`;
   $("#weeknav").innerHTML = `<button data-w="-1" ${viewWeek===0?"disabled":""}>‹</button><b>Week ${viewWeek+1} of 4${viewWeek===week?" (this week)":" (preview)"}</b><button data-w="1" ${viewWeek===3?"disabled":""}>›</button>${viewWeek!==week?'<button class="back" data-w="now">Back to this week</button>':""}`;
 
+  document.querySelectorAll("details.sec").forEach(el=>el.ontoggle=()=>{ const k = sel+":"+el.dataset.s; el.open ? closedSec.delete(k) : closedSec.add(k); });
   document.querySelectorAll("details.how").forEach(el=>el.ontoggle=()=>el.open?openHow.add(el.dataset.n):openHow.delete(el.dataset.n));
   document.querySelectorAll("[data-id]").forEach(el=>el.onchange=()=>setDone(el.dataset.id, el.checked));
   document.querySelectorAll("[data-x]").forEach(el=>el.onclick=()=>{ const dm = store.get("dismissed", {}); dm[el.dataset.x] = true; store.set("dismissed", dm); render(); });
