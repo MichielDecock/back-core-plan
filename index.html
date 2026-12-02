@@ -443,6 +443,7 @@ function render(){
     const adj = adjAll();
     if (el.dataset.e === "reset") { delete adj[cycle]; }
     else if (el.dataset.e === "up") {
+      if (levelFor(cycle) >= MAX_LEVEL) return;
       adj[cycle] = (adj[cycle] || 0) + 1;
     } else {
       adj[cycle] = (adj[cycle] || 0) - 1;
