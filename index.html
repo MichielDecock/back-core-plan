@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Back & Core Plan</title>
 <style>
   :root { --bg:#f4f6f8; --card:#fff; --ink:#1d2733; --mute:#6b7785; --acc:#2a7de1; --ok:#2e9e6b; --warn:#d9534f; --line:#e3e8ee; }
@@ -10,6 +10,7 @@
     :root { --bg:#12171d; --card:#1b232c; --ink:#e8edf2; --mute:#93a0ae; --line:#2b3641; }
   }
   * { box-sizing:border-box; }
+  html { touch-action:manipulation; -webkit-text-size-adjust:100%; }
   body { margin:0; font:16px/1.45 -apple-system,system-ui,sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width:640px; margin:0 auto; padding:16px; }
   h1 { font-size:1.2rem; margin:0; }
@@ -421,6 +422,7 @@ function render(){
 $("#restart").onclick = () => {
   if (confirm("Restart? Today becomes Day 1 of Week 1 again.")) { store.set("start", todayStr()); location.reload(); }
 };
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.querySelectorAll("i[data-i]").forEach(el=>el.innerHTML=ic(el.dataset.i,18));
 render();
 </script>
