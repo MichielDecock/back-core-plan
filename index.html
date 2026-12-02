@@ -66,6 +66,7 @@
   .diff { margin-top:10px; }
   .diff .lvl { font-size:.85rem; color:var(--mute); align-self:center; }
   .diff .warn { display:flex; gap:8px; background:rgba(217,83,79,.12); border-left:4px solid var(--warn); border-radius:8px; padding:8px 10px; font-size:.85rem; margin-bottom:8px; }
+  .diff .warn .x { margin-left:auto; border:0; background:none; color:var(--mute); cursor:pointer; font-size:1rem; padding:0 2px; align-self:flex-start; }
   .cue { background:rgba(42,125,225,.1); border-radius:10px; padding:8px 12px; font-size:.9rem; margin-top:8px; }
   .rules ul { margin:6px 0 0; padding-left:20px; }
   details summary { cursor:pointer; font-weight:600; }
@@ -406,12 +407,15 @@ function render(){
   const p = total ? done/total : 0;
   const isCurrent = sel === todayIdx && viewWeek === week;
   if (isCurrent && p === 1 && log[planIdx] === undefined) { log[planIdx] = today; store.set("log", log); }
+  const dismissed = store.get("dismissed", {});
+  const warn = (key, show, html) => show && !dismissed[cycle+":"+key]
+    ? `<div class="warn">${ic("triangle-alert",16)} <span>${html}</span><button class="x" data-x="${cycle}:${key}" aria-label="Dismiss">✕</button></div>` : "";
   const adjC = adjAll()[cycle] || 0, canEase = L > 0;
   const increased = cycle > 1 && L > levelFor(cycle-1);
   const diff = `<div class="diff">
-      ${increased ? `<div class="warn">${ic("triangle-alert",16)} <span><b>Difficulty increased this cycle</b> (${describe(L)}). Take it slow. If it's too hard, or you get sharp pain or leg symptoms, tap "Make easier". The plan steps up again next cycle.</span></div>` : ""}
-      ${adjC < 0 ? `<div class="warn">${ic("triangle-alert",16)} <span>You eased this cycle. The plan will increase the difficulty again next cycle.</span></div>` : ""}
-      ${adjC > 0 ? `<div class="warn">${ic("triangle-alert",16)} <span>You made this cycle harder. Build up carefully and stop if you get sharp pain or leg symptoms. Next cycle continues from this level.</span></div>` : ""}
+      ${warn(`inc${L}`, increased, `<b>Difficulty increased this cycle</b> (${describe(L)}). Take it slow. If it's too hard, or you get sharp pain or leg symptoms, tap "Make easier". The plan steps up again next cycle.`)}
+      ${warn(`down${adjC}`, adjC < 0, "You eased this cycle. The plan will increase the difficulty again next cycle.")}
+      ${warn(`up${adjC}`, adjC > 0, "You made this cycle harder. Build up carefully and stop if you get sharp pain or leg symptoms. Next cycle continues from this level.")}
       <div class="row seg"><span class="lvl">Level ${L}: ${describe(L)}</span>
         <button data-e="down" ${canEase?"":"disabled style='opacity:.4'"}>Make easier</button>
         <button data-e="up">Make harder</button>
@@ -438,6 +442,7 @@ function render(){
 
   document.querySelectorAll("details.how").forEach(el=>el.ontoggle=()=>el.open?openHow.add(el.dataset.n):openHow.delete(el.dataset.n));
   document.querySelectorAll("[data-id]").forEach(el=>el.onchange=()=>setDone(el.dataset.id, el.checked));
+  document.querySelectorAll("[data-x]").forEach(el=>el.onclick=()=>{ const dm = store.get("dismissed", {}); dm[el.dataset.x] = true; store.set("dismissed", dm); render(); });
   document.querySelectorAll("[data-e]").forEach(el=>el.onclick=()=>{
     const adj = adjAll();
     if (el.dataset.e === "reset") { delete adj[cycle]; }
@@ -457,7 +462,7 @@ function render(){
 $("#restart").onclick = () => {
   if (!confirm("⚠️ Reset everything?\n\nThis erases all your progress: completed sessions, today's ticks, and any easier/harder changes. You start again at Day 1, Week 1, Cycle 1 at the base level.\n\nThis cannot be undone.")) return;
   // Only remove this app's keys (other pages on the same github.io domain share localStorage).
-  Object.keys(localStorage).filter(k => /^(done|done2:|log$|adj$|mode$|start$)/.test(k)).forEach(k => localStorage.removeItem(k));
+  Object.keys(localStorage).filter(k => /^(done|done2:|log$|adj$|mode$|start$|dismissed$)/.test(k)).forEach(k => localStorage.removeItem(k));
   location.reload();
 };
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
