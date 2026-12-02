@@ -446,7 +446,7 @@ function render(){
 }
 
 $("#restart").onclick = () => {
-  if (confirm("Restart? Today becomes Day 1 of Week 1 again.")) { store.set("start", todayStr()); location.reload(); }
+  if (confirm("Restart? Today becomes Day 1, Week 1, Cycle 1 again, at the base difficulty.")) { store.set("start", todayStr()); store.set("adj", {}); location.reload(); }
 };
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.querySelectorAll("i[data-i]").forEach(el=>el.innerHTML=ic(el.dataset.i,18));
