@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back & Core Plan</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --ink:#1d2733; --mute:#6b7785; --acc:#2a7de1; --ok:#2e9e6b; --warn:#d9534f; --line:#e3e8ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12171d; --card:#1b232c; --ink:#e8edf2; --mute:#93a0ae; --line:#2b3641; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 -apple-system,system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.2rem; margin:0; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  header small { color:var(--mute); }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .strip { display:flex; gap:6px; margin-bottom:14px; }
+  .strip button { flex:1; border:0; border-radius:12px; padding:8px 0; background:var(--card); color:var(--ink); cursor:pointer; font-size:.75rem; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .strip button .i { display:block; font-size:1.3rem; }
+  .strip button.sel { outline:3px solid var(--acc); }
+  .strip button.today { background:var(--acc); color:#fff; }
+  .hero { display:flex; gap:16px; align-items:center; }
+  .hero .big { font-size:3rem; }
+  .hero h2 { margin:0; font-size:1.25rem; }
+  .hero p { margin:2px 0 0; color:var(--mute); font-size:.9rem; }
+  .ring { margin-left:auto; position:relative; width:72px; height:72px; flex:none; }
+  .ring span { position:absolute; inset:0; display:grid; place-items:center; font-weight:600; font-size:.9rem; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
+  .seg button { border:1px solid var(--line); background:transparent; color:var(--ink); padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .seg button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  h3 { margin:0 0 8px; font-size:1rem; display:flex; justify-content:space-between; }
+  h3 em { font-style:normal; color:var(--mute); font-weight:400; font-size:.85rem; }
+  .ex { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+  .ex:first-of-type { border-top:0; }
+  .ex .ic { font-size:1.4rem; width:32px; text-align:center; }
+  .ex .t { flex:1; }
+  .ex .t b { display:block; font-weight:600; }
+  .ex .t span { color:var(--mute); font-size:.85rem; }
+  .ex.done .t { opacity:.45; text-decoration:line-through; }
+  .checks { display:flex; gap:6px; }
+  .checks label { width:32px; height:32px; }
+  .checks input { display:none; }
+  .checks span { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:2px solid var(--line); cursor:pointer; font-size:.8rem; color:var(--mute); }
+  .checks input:checked + span { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .cue { background:rgba(42,125,225,.1); border-radius:10px; padding:8px 12px; font-size:.9rem; margin-top:8px; }
+  .stop { border-left:5px solid var(--warn); }
+  .stop h3 { color:var(--warn); }
+  .stop ul, .rules ul { margin:6px 0 0; padding-left:20px; }
+  details summary { cursor:pointer; font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  td, th { text-align:left; padding:6px 4px; border-top:1px solid var(--line); }
+  .reset { font-size:.8rem; color:var(--mute); background:none; border:0; text-decoration:underline; cursor:pointer; padding:0; }
+  .win { text-align:center; font-size:1.1rem; display:none; }
+  .win.show { display:block; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>🦴 Back & Core Plan</h1><small id="sub"></small></div>
+    <button class="reset" id="restart">Restart at Day 1</button>
+  </header>
+
+  <div class="strip" id="strip"></div>
+  <div id="view"></div>
+
+  <div class="card stop">
+    <h3>🛑 Stop and call a doctor if you notice</h3>
+    <ul>
+      <li>Numbness or weakness in the leg or foot getting worse</li>
+      <li>Numbness in the groin or saddle area</li>
+      <li>Any change in bladder or bowel control</li>
+      <li>Severe pain that doesn't ease with rest</li>
+    </ul>
+    <p style="color:var(--mute);font-size:.9rem;margin-bottom:0">Your physio knows the nerve is recovering. Tell them if the numbness or strength changes noticeably.</p>
+  </div>
+
+  <div class="card rules">
+    <details>
+      <summary>📋 Ground rules</summary>
+      <ul>
+        <li><b>Time:</b> minimum 15 min, standard 20 min, never more than 30 min.</li>
+        <li><b>Pain:</b> mild muscle effort is fine. Sharp pain, or leg symptoms getting worse, means stop that exercise and skip it.</li>
+        <li><b>Move slowly and with control.</b> Breathe out on the effort. Never hold your breath.</li>
+        <li><b>Neutral spine:</b> keep the natural curve of your lower back. Don't force it flat or arched.</li>
+        <li><b>Progress</b> only at the start of a new 4-week cycle.</li>
+        <li><b>Running:</b> paused for now. Check with your physio before adding it back.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>📈 4-week cycle and progression</summary>
+      <table>
+        <tr><td>Week 1</td><td>Variant A</td><td>Learn the movements. Easy effort.</td></tr>
+        <tr><td>Week 2</td><td>Variant B</td><td>Slightly harder variants.</td></tr>
+        <tr><td>Week 3</td><td>Variant C</td><td>Hardest variants.</td></tr>
+        <tr><td>Week 4</td><td>Mix</td><td>Choose your favourites from A, B and C.</td></tr>
+      </table>
+      <p>After week 4, start a new cycle and change only one of these:</p>
+      <ul><li>Add 1 round (up to 4), or</li><li>Add 5 seconds to each hold, or</li><li>Add 2 reps to each rep-based exercise.</li></ul>
+      <p>If anything flares up, go back to the previous cycle's level for a week.</p>
+      <p style="color:var(--mute);font-size:.85rem">This plan is general guidance, not medical advice. Your physio knows your case, so share this plan with them.</p>
+    </details>
+  </div>
+</main>
+
+<script>
+const DAYS = [
+  {icon:"🎯", name:"Anti-extension core", goal:"Stop your lower back from arching, which protects the discs.",
+   cue:"Your lower back stays in light contact with the mat while the limbs move.", type:"rounds",
+   v:{A:[["🪲","Dead bug (arms only)","8 per side"],["🧱","Forearm plank on knees","20 s"],["👣","Heel taps","8 per side"]],
+      B:[["🪲","Dead bug (arms and legs)","8 per side"],["🧱","Forearm plank","20 s"],["👣","Toe taps","8 per side"]],
+      C:[["🪲","Slow dead bug with towel under heels","8 per side"],["🧱","Forearm plank","30 s"],["🔄","Reverse crunch (small)","8"]]}},
+  {icon:"🍑", name:"Posterior chain & back", goal:"Strengthen glutes, spinal extensors and the muscles along your spine.",
+   cue:"Lift from the glutes. Don't push your lower back into an arch.", type:"rounds",
+   v:{A:[["🌉","Glute bridge","12"],["🐕","Bird-dog","6 per side"],["🙌","Prone arm lifts (lying on stomach)","8"]],
+      B:[["🌉","Glute bridge with 3 s hold","8"],["🐕","Bird-dog with 3 s hold","6 per side"],["🦸","Superman (alternating arm and leg)","8 per side"]],
+      C:[["🌉","Single-leg glute bridge","6 per side"],["🐕","Bird-dog with elbow-to-knee","6 per side"],["🦸","Superman with 2 s hold","8"]]}},
+  {icon:"🌀", name:"Anti-rotation & side core", goal:"Stabilise your trunk against twisting and side-bending.",
+   cue:"Hips stay stacked and still. Only the working limb moves.", type:"rounds",
+   v:{A:[["📐","Side plank on knees","15 s per side"],["🐕","Bird-dog","6 per side"],["↔️","Supine knee drops (small range)","8 per side"]],
+      B:[["📐","Side plank","20 s per side"],["🐻","Bear hold (knees an inch off the mat)","15 s"],["🦵","Side-lying leg raises","10 per side"]],
+      C:[["📐","Side plank with top-leg lift","6 per side"],["🐻","Bear hold with slow shoulder taps","6 per side"],["🧻","Towel slides (pull a towel under your foot in and out)","8 per side"]]}},
+  {icon:"🦶", name:"Single-leg & hip stability", goal:"Balance and strength for walking and, later, running. Also challenges the weaker left leg.",
+   cue:"Keep your knee in line with your toes and your chest tall. Hold a wall or chair if needed.", type:"rounds",
+   v:{A:[["🪑","Sit-to-stand from a chair","10"],["🦩","Single-leg balance","20 s per side"],["🐚","Clamshells","12 per side"]],
+      B:[["🪑","Slow sit-to-stand","8"],["🦩","Single-leg balance, eyes closed, near a wall","15 s per side"],["🦵","Side-lying leg lifts","12 per side"]],
+      C:[["🚶","Step-back lunge (shallow)","6 per side"],["🦩","Single-leg balance with reach","6 per side"],["🦒","Calf raises (two legs)","12"]]}},
+  {icon:"🔥", name:"Mixed circuit", goal:"Combine the patterns. 3 rounds, 30 seconds on and 20 seconds off per exercise.",
+   cue:"Keep moving calmly. Quality over speed.", type:"circuit",
+   v:{A:[["🪲","Dead bug","30 s"],["🌉","Glute bridge","30 s"],["📐","Side plank on knees (alternate sides each round)","30 s"],["🐕","Bird-dog","30 s"]],
+      B:[["🧱","Forearm plank","30 s"],["🦸","Superman","30 s"],["🐻","Bear hold","30 s"],["🪑","Sit-to-stand","30 s"]],
+      C:[["👣","Toe taps","30 s"],["🌉","Single-leg glute bridge","30 s"],["📐","Side plank","30 s"],["🐚","Clamshells","30 s"]]}},
+  {icon:"🧘", name:"Mobility & stretch", goal:"No strength block. Hold each stretch 30-45 seconds per side and breathe slowly.",
+   cue:"Don't stretch into pain. Stop if you feel tingling down the leg.", type:"stretch", minutes:"about 15 min",
+   v:{A:[["🧎","Child's pose",""],["🐈","Cat-camel","10 slow reps"],["4️⃣","Figure-4 glute stretch (lying)",""],["🧣","Hamstring stretch with towel",""],["🏃","Hip flexor kneeling stretch",""],["🔄","Thoracic rotation",""]],
+      B:[["🧎","Child's pose with side reach",""],["🤗","Supine knee-to-chest",""],["🪑","Seated hamstring stretch",""],["🕊️","Pigeon (gentle)",""],["🦵","Quad stretch lying on side",""],["📖","Open-book rotation",""]],
+      C:[["🐈","Cat-camel",""],["🧵","Thread-the-needle",""],["🌪️","Supine spinal twist (gentle)",""],["🧱","Calf stretch against a wall",""],["🏃","Hip flexor stretch",""],["4️⃣","Figure-4 stretch",""]]}},
+  {icon:"🚶", name:"Active recovery", goal:"Easy movement only. Warm-up block first, then 3 easy rounds. Pick one variant.",
+   cue:"Keep everything easy and relaxed.", type:"rounds", minutes:"15 min", fixedRounds:3,
+   v:{A:[["🌉","Glute bridge","8"],["🐕","Bird-dog","6 per side"],["🧎","Child's pose","20 s"]],
+      B:[["🪲","Dead bug","6 per side"],["🙌","Prone arm lifts","8"],["🧣","Hamstring stretch","20 s per side"]],
+      C:[["🐚","Clamshells","10 per side"],["🐈","Cat-camel","10"],["🌪️","Supine twist","20 s per side"]]}}
+];
+const WARMUP = [["🐈","Cat-camel","40 s","On hands and knees, slowly round and arch your back."],
+  ["⭕","Hip circles","40 s","On hands and knees, draw slow circles with each knee."],
+  ["🔄","Thoracic rotation","40 s","One hand behind your head, rotate that elbow up toward the ceiling. Switch sides halfway."],
+  ["🌉","Glute bridge (easy)","8 slow reps",""],
+  ["🚶","Marching on the spot","40 s","Slow knee lifts with an upright posture."]];
+const COOLDOWN = [["🧎","Child's pose","40 s"],["🤗","Supine knee-to-chest (one leg at a time)","40 s"],
+  ["4️⃣","Figure-4 glute stretch (lying)","40 s"],["🧣","Hamstring stretch with a towel","40 s"],["🌪️","Gentle supine twist","40 s"]];
+
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+};
+const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const daysBetween = (a,b) => Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
+
+const start = store.get("start", todayStr()); store.set("start", start);
+let mode = store.get("mode", "standard");
+const today = todayStr();
+const elapsed = Math.max(0, daysBetween(start, today));
+const todayIdx = elapsed % 7;
+const week = Math.floor(elapsed/7) % 4;
+const cycle = Math.floor(elapsed/28) + 1;
+let sel = todayIdx;
+let variant = ["A","B","C","A"][week];
+const wkVariantLabel = ["A","B","C","Mix (pick A/B/C yourself)"][week];
+
+const $ = s => document.querySelector(s);
+const doneKey = () => `done:${today}:${sel}:${variant}:${mode}`;
+const state = () => store.get(doneKey(), {});
+function setDone(id, on){ const s = state(); s[id] = on; store.set(doneKey(), s); render(); }
+
+function ringSVG(p){
+  const r = 30, c = 2*Math.PI*r;
+  return `<svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>
+  <circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--ok)" stroke-width="7" stroke-linecap="round"
+  stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 36 36)"/></svg><span>${Math.round(p*100)}%</span>`;
+}
+
+function exRow(id, icon, name, amt, nChecks, note){
+  const s = state();
+  const ids = nChecks ? Array.from({length:nChecks}, (_,i)=>id+":"+i) : [id];
+  const all = ids.every(k=>s[k]);
+  const boxes = ids.map((k,i)=>`<label><input type="checkbox" data-id="${k}" ${s[k]?"checked":""}><span>${nChecks?i+1:"✓"}</span></label>`).join("");
+  return `<div class="ex ${all?"done":""}"><div class="ic">${icon}</div>
+    <div class="t"><b>${name}</b><span>${amt}${note?" · "+note:""}</span></div><div class="checks">${boxes}</div></div>`;
+}
+
+function render(){
+  const d = DAYS[sel];
+  const isStretch = d.type === "stretch";
+  const rounds = d.fixedRounds || (mode === "standard" ? 3 : 2);
+  const mins = d.minutes || (mode === "standard" ? 20 : 15);
+  const minsTxt = typeof mins === "number" ? mins + " min" : mins;
+  const hasWarm = sel !== 5;
+  const hasCool = sel !== 5 && sel !== 6;
+  const s = state();
+  let total = 0, done = 0;
+  const tick = id => { total++; if (s[id]) done++; };
+  const step = n => hasWarm ? n+1 : n;
+
+  let warm = "";
+  if (hasWarm){
+    warm = `<div class="card"><h3>1️⃣ Warm-up <em>${mode==="standard"?4:3} min</em></h3>` +
+      WARMUP.map((w,i)=>{ tick("w"+i); return exRow("w"+i, w[0], w[1], w[2], 0, w[3]); }).join("") + `</div>`;
+  }
+
+  const list = d.v[variant];
+  let main;
+  if (isStretch){
+    main = `<div class="card"><h3>Stretches <em>30-45 s per side</em></h3>` +
+      list.map((e,i)=>{ tick("m"+i); return exRow("m"+i, e[0], e[1], e[2]||"30-45 s per side", 0); }).join("") +
+      `<div class="cue">💡 ${d.cue}</div></div>`;
+  } else {
+    const title = d.type === "circuit" ? `Circuit <em>${rounds} rounds · 30 s on / 20 s off</em>` : `Main block <em>${rounds} rounds · about 30 s rest</em>`;
+    main = `<div class="card"><h3>${step(1)}️⃣ ${title}</h3>` +
+      list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, e[0], e[1], e[2], rounds); }).join("") +
+      `<div class="cue">💡 ${d.cue}</div></div>`;
+  }
+
+  let cool = "";
+  if (hasCool){
+    cool = `<div class="card"><h3>3️⃣ Cool-down <em>${mode==="standard"?4:3} min</em></h3>` +
+      COOLDOWN.map((w,i)=>{ tick("c"+i); return exRow("c"+i, w[0], w[1], w[2], 0); }).join("") + `</div>`;
+  }
+
+  const p = total ? done/total : 0;
+  const vTabs = ["A","B","C"].map(v=>`<button class="${v===variant?"on":""}" data-v="${v}">Variant ${v}</button>`).join("");
+  const mTabs = [["standard","Standard 20 min"],["minimum","Minimum 15 min"]].map(m=>`<button class="${m[0]===mode?"on":""}" data-m="${m[0]}" ${isStretch?"disabled style='opacity:.4'":""}>${m[1]}</button>`).join("");
+
+  $("#view").innerHTML = `
+    <div class="card"><div class="hero">
+      <div class="big">${d.icon}</div>
+      <div><small style="color:var(--mute)">${sel===todayIdx?"TODAY · ":""}Day ${sel+1} of 7</small>
+        <h2>${d.name}</h2><p>⏱ ${minsTxt}</p></div>
+      <div class="ring">${ringSVG(p)}</div></div>
+      <p style="margin:12px 0 0">${d.goal}</p>
+      <div class="row seg">${vTabs}</div>
+      <div class="row seg">${mTabs}</div>
+    </div>
+    <div class="card win ${p===1?"show":""}">🎉 Done for today! Well done.</div>
+    ${warm}${main}${cool}`;
+
+  $("#strip").innerHTML = DAYS.map((x,i)=>
+    `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx?"today":""}"><span class="i">${x.icon}</span>Day ${i+1}</button>`).join("");
+  $("#sub").textContent = `Cycle ${cycle} · Week ${week+1} of 4 · Suggested: ${wkVariantLabel}`;
+
+  document.querySelectorAll("[data-id]").forEach(el=>el.onchange=()=>setDone(el.dataset.id, el.checked));
+  document.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>{ variant=el.dataset.v; render(); });
+  document.querySelectorAll("[data-m]").forEach(el=>el.onclick=()=>{ mode=el.dataset.m; store.set("mode",mode); render(); });
+  document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{ sel=+el.dataset.d; render(); });
+}
+
+$("#restart").onclick = () => {
+  if (confirm("Restart? Today becomes Day 1 of Week 1 again.")) { store.set("start", todayStr()); location.reload(); }
+};
+render();
+</script>
+</body>
+</html>
