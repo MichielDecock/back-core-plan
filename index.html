@@ -59,6 +59,9 @@
   details.how summary { font-weight:400; font-size:.8rem; color:var(--acc); }
   .vid a { color:var(--acc); text-decoration:none; font-weight:600; }
   details.how p { margin:4px 0 2px; font-size:.85rem; color:var(--ink); }
+  .diff { margin-top:10px; }
+  .diff .lvl { font-size:.85rem; color:var(--mute); align-self:center; }
+  .diff .warn { display:flex; gap:8px; background:rgba(217,83,79,.12); border-left:4px solid var(--warn); border-radius:8px; padding:8px 10px; font-size:.85rem; margin-bottom:8px; }
   .cue { background:rgba(42,125,225,.1); border-radius:10px; padding:8px 12px; font-size:.9rem; margin-top:8px; }
   .rules ul { margin:6px 0 0; padding-left:20px; }
   details summary { cursor:pointer; font-weight:600; }
@@ -100,11 +103,12 @@
         <tr><td>Week 1</td><td>Variant A</td><td>Learn the movements. Easy effort.</td></tr>
         <tr><td>Week 2</td><td>Variant B</td><td>Slightly harder variants.</td></tr>
         <tr><td>Week 3</td><td>Variant C</td><td>Hardest variants.</td></tr>
-        <tr><td>Week 4</td><td>Mix</td><td>Choose your favourites from A, B and C.</td></tr>
+        <tr><td>Week 4</td><td>Mix</td><td>A mix of A, B and C, chosen by the plan.</td></tr>
       </table>
-      <p>After week 4, start a new cycle and change only one of these:</p>
-      <ul><li>Add 1 round (up to 4), or</li><li>Add 5 seconds to each hold, or</li><li>Add 2 reps to each rep-based exercise.</li></ul>
-      <p>If anything flares up, go back to the previous cycle's level for a week.</p>
+      <p>After week 4, a new cycle starts and the plan adds one step by itself, in this order:</p>
+      <ol><li>+1 round (4 instead of 3)</li><li>+5 s on every hold</li><li>+2 reps on every rep-based exercise</li><li>then holds and reps alternate again</li></ol>
+      <p>Mobility and active-recovery days, and the circuit's 30 s work time, don't change.</p>
+      <p>If a level is too hard, tap <b>Make easier</b>. It lowers the current cycle by one step, and the plan steps up again at the start of the next cycle.</p>
     </details>
   </div>
 </main>
@@ -131,7 +135,7 @@ const DAYS = [
    v:{A:[["Sit-to-stand from a chair","10"],["Single-leg balance","20 s per side"],["Clamshells","12 per side"]],
       B:[["Slow sit-to-stand","8"],["Single-leg balance, eyes closed, near a wall","15 s per side"],["Side-lying leg lifts","12 per side"]],
       C:[["Step-back lunge (shallow)","6 per side"],["Single-leg balance with reach","6 per side"],["Calf raises (two legs)","12"]]}},
-  {icon:"flame", name:"Mixed circuit", goal:"Combine the patterns. 3 rounds, 30 seconds on and 20 seconds off per exercise.",
+  {icon:"flame", name:"Mixed circuit", goal:"Combine the patterns. 30 seconds on and 20 seconds off per exercise.",
    cue:"Keep moving calmly. Quality over speed.", type:"circuit",
    v:{A:[["Dead bug","30 s"],["Glute bridge","30 s"],["Side plank on knees (alternate sides each round)","30 s"],["Bird-dog","30 s"]],
       B:[["Forearm plank","30 s"],["Superman","30 s"],["Bear hold","30 s"],["Sit-to-stand","30 s"]],
@@ -141,7 +145,7 @@ const DAYS = [
    v:{A:[["Child's pose",""],["Cat-camel","10 slow reps"],["Figure-4 glute stretch (lying)",""],["Hamstring stretch with towel",""],["Hip flexor kneeling stretch",""],["Thoracic rotation",""]],
       B:[["Child's pose with side reach",""],["Supine knee-to-chest",""],["Seated hamstring stretch",""],["Pigeon (gentle)",""],["Quad stretch lying on side",""],["Open-book rotation",""]],
       C:[["Cat-camel",""],["Thread-the-needle",""],["Supine spinal twist (gentle)",""],["Calf stretch against a wall",""],["Hip flexor stretch",""],["Figure-4 stretch",""]]}},
-  {icon:"heart-pulse", name:"Active recovery", goal:"Easy movement only. Warm-up block first, then 3 easy rounds. Pick one variant.",
+  {icon:"heart-pulse", name:"Active recovery", goal:"Easy movement only. Warm-up block first, then 3 easy rounds.",
    cue:"Keep everything easy and relaxed.", type:"rounds", minutes:"15 min", fixedRounds:3,
    v:{A:[["Glute bridge","8"],["Bird-dog","6 per side"],["Child's pose","20 s"]],
       B:[["Dead bug","6 per side"],["Prone arm lifts","8"],["Hamstring stretch","20 s per side"]],
@@ -276,12 +280,41 @@ const todayIdx = elapsed % 7;
 const week = Math.floor(elapsed/7) % 4;
 const cycle = Math.floor(elapsed/28) + 1;
 let sel = todayIdx;
-let variant = ["A","B","C","A"][week];
 let viewWeek = week;
-const WK_LABEL = ["Variant A","Variant B","Variant C","Mix (pick A/B/C yourself)"];
+const WK_LABEL = ["Week 1: variant A","Week 2: variant B","Week 3: variant C","Week 4: mix of A, B and C"];
+
+// Variant per week: A, B, C, then a mix (each exercise slot rotates through A/B/C).
+const VARS = ["A","B","C"];
+const variantFor = (slot) => viewWeek < 3 ? VARS[viewWeek] : VARS[(slot + sel) % 3];
+
+// Progression: each cycle adds one step on its own, and the user can ease a cycle.
+// Steps in order: +1 round, +5 s holds, +2 reps, +5 s holds, +2 reps, ...
+// An easing is stored per cycle, so the next cycle steps up again from the eased level.
+const adjAll = () => store.get("adj", {});
+function levelFor(c){
+  const adj = adjAll(); let L = 0;
+  for (let k = 1; k <= c; k++){ L = Math.max(0, (k === 1 ? 0 : L + 1) + (adj[k] || 0)); }
+  return L;
+}
+const levelBonus = L => ({ round: L >= 1 ? 1 : 0, holds: Math.floor(L/2), reps: Math.max(0, Math.floor((L-1)/2)) });
+// Which progressions apply per day: days 1-4 all, day 5 (circuit) rounds only, days 6-7 none.
+const progFor = idx => idx <= 3 ? {rounds:true, holds:true, reps:true} : idx === 4 ? {rounds:true} : {};
+function bump(amt, bonus, prog){
+  let m;
+  if (prog.holds && (m = amt.match(/^(\d+) s( per side)?$/))) return (+m[1] + 5*bonus.holds) + " s" + (m[2]||"");
+  if (prog.reps && (m = amt.match(/^(\d+)( per side)?$/))) return (+m[1] + 2*bonus.reps) + (m[2]||"");
+  return amt;
+}
+function describe(L){
+  const b = levelBonus(L), parts = [];
+  if (b.round) parts.push("+1 round");
+  if (b.holds) parts.push("+" + 5*b.holds + " s on holds");
+  if (b.reps) parts.push("+" + 2*b.reps + " reps");
+  return parts.length ? parts.join(", ") : "base level";
+}
 
 const $ = s => document.querySelector(s);
-const doneKey = () => `done:${today}:${sel}:${variant}:${mode}`;
+const doneKey = () => `done:${today}:${sel}:w${viewWeek}:L${levelFor(cycle)}:${mode}`;
 const state = () => store.get(doneKey(), {});
 function setDone(id, on){ const s = state(); s[id] = on; store.set(doneKey(), s); render(); }
 
@@ -305,7 +338,8 @@ function exRow(id, icon, name, amt, nChecks, note){
 function render(){
   const d = DAYS[sel];
   const isStretch = d.type === "stretch";
-  const rounds = d.fixedRounds || (mode === "standard" ? 3 : 2);
+  const L = levelFor(cycle), bonus = levelBonus(L), prog = progFor(sel);
+  const rounds = d.fixedRounds || ((mode === "standard" ? 3 : 2) + (prog.rounds ? bonus.round : 0));
   const mins = d.minutes || (mode === "standard" ? 20 : 15);
   const minsTxt = typeof mins === "number" ? mins + " min" : mins;
   const hasWarm = sel !== 5;
@@ -318,10 +352,10 @@ function render(){
   let warm = "";
   if (hasWarm){
     warm = `<div class="card"><h3>1 · Warm-up <em>${mode==="standard"?4:3} min</em></h3>` +
-      WARMUP[variant].map((w,i)=>{ tick("w"+i); return exRow("w"+i, "sun", w[0], w[1], 0, w[2]); }).join("") + `</div>`;
+      WARMUP[variantFor(sel)].map((_,i)=>{ const w = WARMUP[variantFor(i)][i]; tick("w"+i); return exRow("w"+i, "sun", w[0], w[1], 0, w[2]); }).join("") + `</div>`;
   }
 
-  const list = d.v[variant];
+  const list = d.v.A.map((_,i)=>d.v[variantFor(i)][i]);
   let main;
   if (isStretch){
     main = `<div class="card"><h3>Stretches <em>30-45 s per side</em></h3>` +
@@ -330,18 +364,25 @@ function render(){
   } else {
     const title = d.type === "circuit" ? `Circuit <em>${rounds} rounds · 30 s on / 20 s off</em>` : `Main block <em>${rounds} rounds · about 30 s rest</em>`;
     main = `<div class="card"><h3>${step(1)} · ${title}</h3>` +
-      list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, d.icon, e[0], e[1], rounds); }).join("") +
+      list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, d.icon, e[0], bump(e[1], bonus, prog), rounds); }).join("") +
       `<div class="cue">${ic("lightbulb",16)} ${d.cue}</div></div>`;
   }
 
   let cool = "";
   if (hasCool){
     cool = `<div class="card"><h3>3 · Cool-down <em>${mode==="standard"?4:3} min</em></h3>` +
-      COOLDOWN[variant].map((w,i)=>{ tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</div>`;
+      COOLDOWN[variantFor(sel)].map((_,i)=>{ const w = COOLDOWN[variantFor(i+1)][i]; tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</div>`;
   }
 
   const p = total ? done/total : 0;
-  const vTabs = ["A","B","C"].map(v=>`<button class="${v===variant?"on":""}" data-v="${v}">Variant ${v}</button>`).join("");
+  const adjC = adjAll()[cycle] || 0, canEase = L > 0;
+  const increased = cycle > 1 && L > levelFor(cycle-1);
+  const diff = `<div class="diff">
+      ${increased ? `<div class="warn">${ic("triangle-alert",16)} <span><b>Difficulty increased this cycle</b> (${describe(L)}). Take it slow. If it's too hard, or you get sharp pain or leg symptoms, tap "Make easier". The plan steps up again next cycle.</span></div>` : ""}
+      ${adjC < 0 ? `<div class="warn">${ic("triangle-alert",16)} <span>You eased this cycle. The plan will increase the difficulty again next cycle.</span></div>` : ""}
+      <div class="row seg"><span class="lvl">Level ${L}: ${describe(L)}</span>
+        <button data-e="down" ${canEase?"":"disabled style='opacity:.4'"}>Make easier</button>
+        ${adjC < 0 ? `<button data-e="reset">Back to plan</button>` : ""}</div></div>`;
   const mTabs = [["standard","Standard 20 min"],["minimum","Minimum 15 min"]].map(m=>`<button class="${m[0]===mode?"on":""}" data-m="${m[0]}" ${isStretch?"disabled style='opacity:.4'":""}>${m[1]}</button>`).join("");
 
   $("#view").innerHTML = `
@@ -351,7 +392,7 @@ function render(){
         <h2>${d.name}</h2><p>${ic("timer",14)} ${minsTxt}</p></div>
       <div class="ring">${ringSVG(p)}</div></div>
       <p style="margin:12px 0 0">${d.goal}</p>
-      <div class="row seg">${vTabs}</div>
+      ${diff}
       <div class="row seg">${mTabs}</div>
     </div>
     <div class="card win ${p===1?"show":""}">${ic("party-popper",20)} Done for today! Well done.</div>
@@ -364,9 +405,16 @@ function render(){
 
   document.querySelectorAll("details.how").forEach(el=>el.ontoggle=()=>el.open?openHow.add(el.dataset.n):openHow.delete(el.dataset.n));
   document.querySelectorAll("[data-id]").forEach(el=>el.onchange=()=>setDone(el.dataset.id, el.checked));
-  document.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>{ variant=el.dataset.v; render(); });
+  document.querySelectorAll("[data-e]").forEach(el=>el.onclick=()=>{
+    const adj = adjAll();
+    if (el.dataset.e === "reset") { delete adj[cycle]; }
+    else {
+      if (!confirm("Make this cycle easier? Use this if the current level is too hard or causes pain. The plan will step up again next cycle.")) return;
+      adj[cycle] = (adj[cycle] || 0) - 1;
+    }
+    store.set("adj", adj); render(); });
   document.querySelectorAll("[data-m]").forEach(el=>el.onclick=()=>{ mode=el.dataset.m; store.set("mode",mode); render(); });
-  document.querySelectorAll("[data-w]").forEach(el=>el.onclick=()=>{ viewWeek = el.dataset.w==="now" ? week : viewWeek+ +el.dataset.w; variant = ["A","B","C","A"][viewWeek]; render(); });
+  document.querySelectorAll("[data-w]").forEach(el=>el.onclick=()=>{ viewWeek = el.dataset.w==="now" ? week : viewWeek+ +el.dataset.w; render(); });
   document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{ sel=+el.dataset.d; render(); });
 }
 
