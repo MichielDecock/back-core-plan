@@ -71,7 +71,7 @@
   details summary { cursor:pointer; font-weight:600; }
   table { width:100%; border-collapse:collapse; font-size:.9rem; }
   td, th { text-align:left; padding:6px 4px; border-top:1px solid var(--line); }
-  .reset { font-size:.8rem; color:var(--mute); background:none; border:0; text-decoration:underline; cursor:pointer; padding:0; }
+  .reset { font-size:.8rem; color:var(--warn); background:none; border:0; text-decoration:underline; cursor:pointer; padding:0; }
   .win { text-align:center; font-size:1.1rem; display:none; }
   .win.show { display:block; }
 </style>
@@ -80,7 +80,7 @@
 <main>
   <header>
     <div><h1><i data-i="bone"></i> Back & Core Plan</h1><small id="sub"></small></div>
-    <button class="reset" id="restart">Restart at Day 1</button>
+    <button class="reset" id="restart">Reset everything</button>
   </header>
 
   <div class="weeknav" id="weeknav"></div>
@@ -454,7 +454,10 @@ function render(){
 }
 
 $("#restart").onclick = () => {
-  if (confirm("Restart? You go back to Day 1, Week 1, Cycle 1 at the base difficulty.")) { store.set("log", {}); store.set("adj", {}); location.reload(); }
+  if (!confirm("⚠️ Reset everything?\n\nThis erases all your progress: completed sessions, today's ticks, and any easier/harder changes. You start again at Day 1, Week 1, Cycle 1 at the base level.\n\nThis cannot be undone.")) return;
+  // Only remove this app's keys (other pages on the same github.io domain share localStorage).
+  Object.keys(localStorage).filter(k => /^(done|done2:|log$|adj$|mode$|start$)/.test(k)).forEach(k => localStorage.removeItem(k));
+  location.reload();
 };
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.querySelectorAll("i[data-i]").forEach(el=>el.innerHTML=ic(el.dataset.i,18));
