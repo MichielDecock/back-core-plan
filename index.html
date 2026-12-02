@@ -278,6 +278,7 @@ const COLORS = {
 };
 const ic = (n, size=20) => `<svg class="ic-svg" style="color:${COLORS[n]||"currentColor"}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
+const okIcon = size => `<svg class="ic-svg" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2e9e6b"/><path d="m16.5 9-6 6L7.5 12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const store = {
   get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
@@ -400,7 +401,7 @@ function render(){
       COOLDOWN[variantFor(sel)].map((_,i)=>{ const w = COOLDOWN[variantFor(i+1)][i]; tick("c"+i); return exRow("c"+i, "snowflake", w[0], w[1], 0); }).join("") + `</div>`;
   }
 
-  const badge = k => sec[k][0] && sec[k][0] === sec[k][1] ? ic("circle-check",18) : "";
+  const badge = k => sec[k][0] && sec[k][0] === sec[k][1] ? okIcon(18) : "";
   const fill = h => h.replace(/@@([wmc])@@/g, (_, k) => badge(k));
   const p = total ? done/total : 0;
   const isCurrent = sel === todayIdx && viewWeek === week;
@@ -431,7 +432,7 @@ function render(){
     ${fill(warm)}${fill(main)}${fill(cool)}`;
 
   $("#strip").innerHTML = DAYS.map((x,i)=>
-    `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx&&viewWeek===week?"today":""}"><span class="i">${ic(x.icon,22)}</span>Day ${i+1}${log[absIdx(i)] !== undefined ? `<span class="chk">${ic("circle-check",14)}</span>` : ""}</button>`).join("");
+    `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx&&viewWeek===week?"today":""}"><span class="i">${ic(x.icon,22)}</span>Day ${i+1}${log[absIdx(i)] !== undefined ? `<span class="chk">${okIcon(15)}</span>` : ""}</button>`).join("");
   $("#sub").textContent = `Cycle ${cycle} · ${WK_LABEL[viewWeek]}`;
   $("#weeknav").innerHTML = `<button data-w="-1" ${viewWeek===0?"disabled":""}>‹</button><b>Week ${viewWeek+1} of 4${viewWeek===week?" (this week)":" (preview)"}</b><button data-w="1" ${viewWeek===3?"disabled":""}>›</button>${viewWeek!==week?'<button class="back" data-w="now">Back to this week</button>':""}`;
 
