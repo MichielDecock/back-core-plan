@@ -24,6 +24,8 @@
   .strip { display:flex; gap:6px; margin-bottom:14px; }
   .strip button { flex:1; border:0; border-radius:12px; padding:8px 0; background:var(--card); color:var(--ink); cursor:pointer; font-size:.75rem; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .strip button .i { display:block; font-size:1.3rem; }
+  .strip button .chk { display:block; margin-top:2px; }
+  .strip button .chk svg { display:block; margin:0 auto; }
   .strip button.sel { outline:3px solid var(--acc); }
   .strip button.today { font-weight:700; box-shadow:inset 0 -4px 0 var(--acc); }
   .hero { display:flex; gap:16px; align-items:center; }
@@ -107,6 +109,7 @@
         <tr><td>Week 3</td><td>Variant C</td><td>Hardest variants.</td></tr>
         <tr><td>Week 4</td><td>Mix</td><td>A mix of A, B and C, chosen by the plan.</td></tr>
       </table>
+      <p>The plan moves on only when you finish a session, and unlocks one new session per day. If you skip a day, the same session is offered again, so nothing is skipped.</p>
       <p>After week 4, a new cycle starts and the plan adds one step by itself, in this order:</p>
       <ol><li>+1 round (4 instead of 3)</li><li>+5 s on every hold</li><li>+2 reps on every rep-based exercise</li><li>then holds and reps alternate again</li></ol>
       <p>Mobility and active-recovery days, and the circuit's 30 s work time, don't change.</p>
@@ -280,15 +283,18 @@ const store = {
   set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
 };
 const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
-const daysBetween = (a,b) => Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
 
-const start = store.get("start", todayStr()); store.set("start", start);
 let mode = store.get("mode", "standard");
 const today = todayStr();
-const elapsed = Math.max(0, daysBetween(start, today));
-const todayIdx = elapsed % 7;
-const week = Math.floor(elapsed/7) % 4;
-const cycle = Math.floor(elapsed/28) + 1;
+// Progress-based: the plan only moves on after a full session is completed
+// (at most one session per calendar day). Skipped days are simply offered again.
+const log = store.get("log", {});                       // { planIndex: dateCompleted }
+const loggedToday = Object.values(log).includes(today);
+const planIdx = Object.keys(log).length - (loggedToday ? 1 : 0);
+const todayIdx = planIdx % 7;
+const week = Math.floor(planIdx/7) % 4;
+const cycle = Math.floor(planIdx/28) + 1;
+const absIdx = i => (cycle-1)*28 + viewWeek*7 + i;
 let sel = todayIdx;
 let viewWeek = week;
 const WK_LABEL = ["Week 1: variant A","Week 2: variant B","Week 3: variant C","Week 4: mix of A, B and C"];
@@ -324,7 +330,7 @@ function describe(L){
 }
 
 const $ = s => document.querySelector(s);
-const doneKey = () => `done:${today}:${sel}:w${viewWeek}:L${levelFor(cycle)}:${mode}`;
+const doneKey = () => `done2:${absIdx(sel)}:L${levelFor(cycle)}:${mode}`;
 const state = () => store.get(doneKey(), {});
 function setDone(id, on){
   const s = state(), m = id.match(/^(.+):(\d+)$/);
@@ -397,6 +403,8 @@ function render(){
   const badge = k => sec[k][0] && sec[k][0] === sec[k][1] ? ic("circle-check",18) : "";
   const fill = h => h.replace(/@@([wmc])@@/g, (_, k) => badge(k));
   const p = total ? done/total : 0;
+  const isCurrent = sel === todayIdx && viewWeek === week;
+  if (isCurrent && p === 1 && log[planIdx] === undefined) { log[planIdx] = today; store.set("log", log); }
   const adjC = adjAll()[cycle] || 0, canEase = L > 0;
   const increased = cycle > 1 && L > levelFor(cycle-1);
   const diff = `<div class="diff">
@@ -412,18 +420,18 @@ function render(){
   $("#view").innerHTML = `
     <div class="card"><div class="hero">
       <div class="big">${ic(d.icon,48)}</div>
-      <div><small style="color:var(--mute)">${sel===todayIdx?"TODAY · ":""}Day ${sel+1} of 7</small>
+      <div><small style="color:var(--mute)">${isCurrent ? (log[planIdx] !== undefined ? "COMPLETED · " : "UP NEXT · ") : ""}Day ${sel+1} of 7</small>
         <h2>${d.name}</h2><p>${ic("timer",14)} ${minsTxt}</p></div>
       <div class="ring">${ringSVG(p)}</div></div>
       <p style="margin:12px 0 0">${d.goal}</p>
       ${diff}
       <div class="row seg">${mTabs}</div>
     </div>
-    <div class="card win ${p===1?"show":""}">${ic("party-popper",20)} Done for today! Well done.</div>
+    <div class="card win ${p===1?"show":""}">${ic("party-popper",20)} Session complete! Well done. The next session unlocks tomorrow.</div>
     ${fill(warm)}${fill(main)}${fill(cool)}`;
 
   $("#strip").innerHTML = DAYS.map((x,i)=>
-    `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx?"today":""}"><span class="i">${ic(x.icon,22)}</span>Day ${i+1}</button>`).join("");
+    `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx&&viewWeek===week?"today":""}"><span class="i">${ic(x.icon,22)}</span>Day ${i+1}${log[absIdx(i)] !== undefined ? `<span class="chk">${ic("circle-check",14)}</span>` : ""}</button>`).join("");
   $("#sub").textContent = `Cycle ${cycle} · ${WK_LABEL[viewWeek]}`;
   $("#weeknav").innerHTML = `<button data-w="-1" ${viewWeek===0?"disabled":""}>‹</button><b>Week ${viewWeek+1} of 4${viewWeek===week?" (this week)":" (preview)"}</b><button data-w="1" ${viewWeek===3?"disabled":""}>›</button>${viewWeek!==week?'<button class="back" data-w="now">Back to this week</button>':""}`;
 
@@ -446,7 +454,7 @@ function render(){
 }
 
 $("#restart").onclick = () => {
-  if (confirm("Restart? Today becomes Day 1, Week 1, Cycle 1 again, at the base difficulty.")) { store.set("start", todayStr()); store.set("adj", {}); location.reload(); }
+  if (confirm("Restart? You go back to Day 1, Week 1, Cycle 1 at the base difficulty.")) { store.set("log", {}); store.set("adj", {}); location.reload(); }
 };
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.querySelectorAll("i[data-i]").forEach(el=>el.innerHTML=ic(el.dataset.i,18));
