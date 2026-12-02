@@ -67,7 +67,6 @@
   .diff .lvl { font-size:.85rem; color:var(--mute); align-self:center; }
   .diff .warn { display:flex; gap:8px; background:rgba(217,83,79,.12); border-left:4px solid var(--warn); border-radius:8px; padding:8px 10px; font-size:.85rem; margin-bottom:8px; }
   .diff .warn .x { margin-left:auto; border:0; background:none; color:var(--mute); cursor:pointer; font-size:1rem; padding:0 2px; align-self:flex-start; }
-  .cue { background:rgba(42,125,225,.1); border-radius:10px; padding:8px 12px; font-size:.9rem; margin-top:8px; }
   .rules ul { margin:6px 0 0; padding-left:20px; }
   details summary { cursor:pointer; font-weight:600; }
   table { width:100%; border-collapse:collapse; font-size:.9rem; }
@@ -121,38 +120,31 @@
 
 <script>
 const DAYS = [
-  {icon:"pose-plank", name:"Anti-extension core", goal:"Stop your lower back from arching, which protects the discs.",
-   cue:"Your lower back stays in light contact with the mat while the limbs move.", type:"rounds",
+  {icon:"pose-plank", name:"Anti-extension core", goal:"Stop your lower back from arching, which protects the discs.", type:"rounds",
    v:{A:[["Dead bug (arms only)","8 per side"],["Forearm plank on knees","20 s"],["Heel taps","8 per side"]],
       B:[["Dead bug (arms and legs)","8 per side"],["Forearm plank","20 s"],["Toe taps","8 per side"]],
       C:[["Slow dead bug with towel under heels","8 per side"],["Forearm plank","30 s"],["Reverse crunch (small)","8"]]}},
-  {icon:"pose-bridge", name:"Posterior chain & back", goal:"Strengthen glutes, spinal extensors and the muscles along your spine.",
-   cue:"Lift from the glutes. Don't push your lower back into an arch.", type:"rounds",
+  {icon:"pose-bridge", name:"Posterior chain & back", goal:"Strengthen glutes, spinal extensors and the muscles along your spine.", type:"rounds",
    v:{A:[["Glute bridge","12"],["Bird-dog","6 per side"],["Prone arm lifts (lying on stomach)","8"]],
       B:[["Glute bridge with 3 s hold","8"],["Bird-dog with 3 s hold","6 per side"],["Superman (alternating arm and leg)","8 per side"]],
       C:[["Single-leg glute bridge","6 per side"],["Bird-dog with elbow-to-knee","6 per side"],["Superman with 2 s hold","8"]]}},
-  {icon:"pose-sideplank", name:"Anti-rotation & side core", goal:"Stabilise your trunk against twisting and side-bending.",
-   cue:"Hips stay stacked and still. Only the working limb moves.", type:"rounds",
+  {icon:"pose-sideplank", name:"Anti-rotation & side core", goal:"Stabilise your trunk against twisting and side-bending.", type:"rounds",
    v:{A:[["Side plank on knees","15 s per side"],["Bird-dog","6 per side"],["Supine knee drops (small range)","8 per side"]],
       B:[["Side plank","20 s per side"],["Bear hold (knees an inch off the mat)","15 s"],["Side-lying leg raises","10 per side"]],
       C:[["Side plank with top-leg lift","6 per side"],["Bear hold with slow shoulder taps","6 per side"],["Towel slides (pull a towel under your foot in and out)","8 per side"]]}},
-  {icon:"pose-balance", name:"Single-leg & hip stability", goal:"Balance and strength for walking and, later, running. Also challenges the weaker left leg.",
-   cue:"Keep your knee in line with your toes and your chest tall. Hold a wall or chair if needed.", type:"rounds",
+  {icon:"pose-balance", name:"Single-leg & hip stability", goal:"Balance and strength for walking and, later, running. Also challenges the weaker left leg.", type:"rounds",
    v:{A:[["Sit-to-stand from a chair","10"],["Single-leg balance","20 s per side"],["Clamshells","12 per side"]],
       B:[["Slow sit-to-stand","8"],["Single-leg balance, eyes closed, near a wall","15 s per side"],["Side-lying leg lifts","12 per side"]],
       C:[["Step-back lunge (shallow)","6 per side"],["Single-leg balance with reach","6 per side"],["Calf raises (two legs)","12"]]}},
-  {icon:"pose-birddog", name:"Mixed circuit", goal:"Combine the patterns. 30 seconds on and 20 seconds off per exercise.",
-   cue:"Keep moving calmly. Quality over speed.", type:"circuit",
+  {icon:"pose-birddog", name:"Mixed circuit", goal:"Combine the patterns. 30 seconds on and 20 seconds off per exercise.", type:"circuit",
    v:{A:[["Dead bug","30 s"],["Glute bridge","30 s"],["Side plank on knees (alternate sides each round)","30 s"],["Bird-dog","30 s"]],
       B:[["Forearm plank","30 s"],["Superman","30 s"],["Bear hold","30 s"],["Sit-to-stand","30 s"]],
       C:[["Toe taps","30 s"],["Single-leg glute bridge","30 s"],["Side plank","30 s"],["Clamshells","30 s"]]}},
-  {icon:"pose-child", name:"Mobility & stretch", goal:"No strength block. Hold each stretch 30-45 seconds per side and breathe slowly.",
-   cue:"Don't stretch into pain. Stop if you feel tingling down the leg.", type:"stretch", minutes:"about 15 min",
+  {icon:"pose-child", name:"Mobility & stretch", goal:"No strength block. Hold each stretch 30-45 seconds per side and breathe slowly.", type:"stretch", minutes:"about 15 min",
    v:{A:[["Child's pose",""],["Cat-camel","10 slow reps"],["Figure-4 glute stretch (lying)",""],["Hamstring stretch with towel",""],["Hip flexor kneeling stretch",""],["Thoracic rotation",""]],
       B:[["Child's pose with side reach",""],["Supine knee-to-chest",""],["Seated hamstring stretch",""],["Pigeon (gentle)",""],["Quad stretch lying on side",""],["Open-book rotation",""]],
       C:[["Cat-camel",""],["Thread-the-needle",""],["Supine spinal twist (gentle)",""],["Calf stretch against a wall",""],["Hip flexor stretch",""],["Figure-4 stretch",""]]}},
-  {icon:"pose-walk", name:"Active recovery", goal:"Easy movement only. Warm-up block first, then 3 easy rounds.",
-   cue:"Keep everything easy and relaxed.", type:"rounds", minutes:"15 min", fixedRounds:3,
+  {icon:"pose-walk", name:"Active recovery", goal:"Easy movement only. Warm-up block first, then 3 easy rounds.", type:"rounds", minutes:"15 min", fixedRounds:3,
    v:{A:[["Glute bridge","8"],["Bird-dog","6 per side"],["Child's pose","20 s"]],
       B:[["Dead bug","6 per side"],["Prone arm lifts","8"],["Hamstring stretch","20 s per side"]],
       C:[["Clamshells","10 per side"],["Cat-camel","10"],["Supine twist","20 s per side"]]}}
@@ -200,7 +192,7 @@ const EXPLAIN = [
   [/single-leg glute bridge/i, "Lie on your back, one foot flat, the other leg straight or knee pulled in. Press through the planted heel and lift your hips until your body is in a line. Keep hips level, lower slowly."],
   [/glute bridge/i, "Lie on your back, knees bent, feet flat hip-width apart. Press through your heels and lift your hips until shoulders, hips and knees are in line. Squeeze the glutes, then lower slowly. Don't arch your lower back. Where it says hold, pause at the top."],
   [/bird-dog.*elbow/i, "On hands and knees, extend one arm and the opposite leg. Then bring the elbow and knee together under your body, and extend again. Keep your hips and back still."],
-  [/bird-dog/i, "On hands and knees, back neutral. Slowly extend one arm forward and the opposite leg back, level with your body. Hold briefly (as stated), return and switch. Don't let your hips rotate or your lower back sag."],
+  [/bird-dog/i, "On hands and knees, back neutral. Only the working limbs move. Slowly extend one arm forward and the opposite leg back, level with your body. Hold briefly (as stated), return and switch. Don't let your hips rotate or your lower back sag."],
   [/prone arm lifts/i, "Lie on your stomach, forehead resting on the mat, arms by your sides or overhead. Gently lift your arms and chest a few centimetres, looking at the floor. Lower slowly. Keep the movement small."],
   [/superman/i, "Lie on your stomach, arms extended forward. Lift one arm and the opposite leg a few centimetres, keeping your neck neutral. Lower slowly and switch. Keep it small and don't push into an arch in your lower back."],
   [/side plank with top-leg/i, "In a side plank (on forearm, from knees or feet), lift your top leg slowly, then lower it. Keep your hips stacked and lifted."],
@@ -210,7 +202,7 @@ const EXPLAIN = [
   [/bear hold/i, "On hands and knees, tuck your toes and lift your knees about an inch off the mat. Back flat, belly tight, breathe. Hold still."],
   [/side-lying leg (raises|lifts)/i, "Lie on your side, hips stacked, bottom knee bent for support. Lift the top leg slowly, slightly behind you, then lower. Don't roll your hips backward."],
   [/towel slides/i, "Lie on your back, knees bent, one foot on a towel on a smooth floor. Slide the foot slowly away and back, keeping your lower back still and your belly tight."],
-  [/sit-to-stand/i, "Sit on a chair, feet hip-width apart. Lean slightly forward and stand up by pushing through your heels, then sit down slowly with control. Keep your knees in line with your toes. Use the slow version for 3 s down."],
+  [/sit-to-stand/i, "Hold a wall or chair if needed. Sit on a chair, feet hip-width apart. Lean slightly forward and stand up by pushing through your heels, then sit down slowly with control. Keep your knees in line with your toes. Use the slow version for 3 s down."],
   [/single-leg balance with reach/i, "Stand on one leg with a soft knee. Slowly reach the opposite hand forward or down toward the floor, then return upright. Use a wall or chair for support if needed."],
   [/single-leg balance/i, "Stand on one leg next to a wall or chair, knee slightly soft, chest tall. Hold still and steady. With eyes closed, stay close to the wall and touch it if needed."],
   [/clamshells/i, "Lie on your side, knees bent, feet together. Keep your feet touching and lift the top knee like a clamshell opening. Don't roll your hips back. Lower slowly."],
@@ -241,7 +233,12 @@ function videoLinks(name){
   return h;
 }
 const openHow = new Set();
-function explain(name){ const m = EXPLAIN.find(e=>e[0].test(name)); return m ? m[1] : ""; }
+const STRETCHY = /child|figure-4|hamstring stretch|hip flexor|knee-to-chest|knees to chest|pigeon|quad stretch|open-book|thread|twist|calf stretch/i;
+function explain(name){
+  const m = EXPLAIN.find(e=>e[0].test(name));
+  if (!m) return "";
+  return m[1] + (STRETCHY.test(name) ? " Don't stretch into pain. Stop if you feel tingling down the leg." : "");
+}
 
 const ICONS = {
   "circle-check": `<circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" />`,
@@ -387,13 +384,11 @@ function render(){
   let main;
   if (isStretch){
     main = `<div class="card"><h3><span>Stretches @@m@@</span> <em>30-45 s per side</em></h3>` +
-      list.map((e,i)=>{ tick("m"+i); return exRow("m"+i, d.icon, e[0], e[1]||"30-45 s per side", 0); }).join("") +
-      `<div class="cue">${ic("lightbulb",16)} ${d.cue}</div></div>`;
+      list.map((e,i)=>{ tick("m"+i); return exRow("m"+i, d.icon, e[0], e[1]||"30-45 s per side", 0); }).join("") + `</div>`;
   } else {
     const title = `<span>${step(1)} · ${d.type === "circuit" ? "Circuit" : "Main block"} @@m@@</span> <em>${rounds} rounds · ${d.type === "circuit" ? "30 s on / 20 s off" : "about 30 s rest"}</em>`;
     main = `<div class="card"><h3>${title}</h3>` +
-      list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, d.icon, e[0], bump(e[1], bonus, prog), rounds); }).join("") +
-      `<div class="cue">${ic("lightbulb",16)} ${d.cue}</div></div>`;
+      list.map((e,i)=>{ for(let r=0;r<rounds;r++) tick("m"+i+":"+r); return exRow("m"+i, d.icon, e[0], bump(e[1], bonus, prog), rounds); }).join("") + `</div>`;
   }
 
   let cool = "";
