@@ -44,6 +44,9 @@
   .checks input { display:none; }
   .checks span { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:2px solid var(--line); cursor:pointer; font-size:.8rem; color:var(--mute); }
   .checks input:checked + span { background:var(--ok); border-color:var(--ok); color:#fff; }
+  details.how { margin-top:4px; }
+  details.how summary { font-weight:400; font-size:.8rem; color:var(--acc); }
+  details.how p { margin:4px 0 2px; font-size:.85rem; color:var(--ink); }
   .cue { background:rgba(42,125,225,.1); border-radius:10px; padding:8px 12px; font-size:.9rem; margin-top:8px; }
   .stop { border-left:5px solid var(--warn); }
   .stop h3 { color:var(--warn); }
@@ -154,6 +157,53 @@ const WARMUP = [["🐈","Cat-camel","40 s","On hands and knees, slowly round and
 const COOLDOWN = [["🧎","Child's pose","40 s"],["🤗","Supine knee-to-chest (one leg at a time)","40 s"],
   ["4️⃣","Figure-4 glute stretch (lying)","40 s"],["🧣","Hamstring stretch with a towel","40 s"],["🌪️","Gentle supine twist","40 s"]];
 
+
+const EXPLAIN = [
+  [/slow dead bug/i, "Lie on your back, hips and knees bent at 90°, a towel under each heel. Slowly slide one heel away along the floor while the opposite arm reaches overhead. Return and switch. Keep your lower back in light contact with the mat."],
+  [/dead bug/i, "Lie on your back, arms pointing at the ceiling, hips and knees bent at 90°. Slowly lower the opposite arm and leg toward the floor, breathing out. Return and switch. Arms-only version: keep the legs still and move just the arms. Your lower back stays in light contact with the mat."],
+  [/forearm plank on knees/i, "On forearms and knees, elbows under shoulders. Form a straight line from knees to head, and tighten your belly. Don't let your hips sag or your lower back arch. Breathe steadily."],
+  [/forearm plank/i, "On forearms and toes, elbows under shoulders. Keep a straight line from head to heels, belly tight, glutes squeezed. Don't let your hips sag or your lower back arch. Breathe steadily."],
+  [/heel taps/i, "Lie on your back, knees bent at 90° in the air. Slowly lower one foot and lightly tap the heel on the floor, then bring it back. Alternate sides. Keep your lower back on the mat."],
+  [/toe taps/i, "Lie on your back, knees bent at 90° in the air. Slowly lower one leg until the toes tap the floor, then return. Alternate sides. Stop lowering if your lower back starts to arch."],
+  [/reverse crunch/i, "Lie on your back, knees bent over your hips. Use your lower belly to curl your hips up a few centimetres, then lower slowly. Keep it small. Don't swing or pull with your legs."],
+  [/single-leg glute bridge/i, "Lie on your back, one foot flat, the other leg straight or knee pulled in. Press through the planted heel and lift your hips until your body is in a line. Keep hips level, lower slowly."],
+  [/glute bridge/i, "Lie on your back, knees bent, feet flat hip-width apart. Press through your heels and lift your hips until shoulders, hips and knees are in line. Squeeze the glutes, then lower slowly. Don't arch your lower back. Where it says hold, pause at the top."],
+  [/bird-dog.*elbow/i, "On hands and knees, extend one arm and the opposite leg. Then bring the elbow and knee together under your body, and extend again. Keep your hips and back still."],
+  [/bird-dog/i, "On hands and knees, back neutral. Slowly extend one arm forward and the opposite leg back, level with your body. Hold briefly (as stated), return and switch. Don't let your hips rotate or your lower back sag."],
+  [/prone arm lifts/i, "Lie on your stomach, forehead resting on the mat, arms by your sides or overhead. Gently lift your arms and chest a few centimetres, looking at the floor. Lower slowly. Keep the movement small."],
+  [/superman/i, "Lie on your stomach, arms extended forward. Lift one arm and the opposite leg a few centimetres, keeping your neck neutral. Lower slowly and switch. Keep it small and don't push into an arch in your lower back."],
+  [/side plank with top-leg/i, "In a side plank (on forearm, from knees or feet), lift your top leg slowly, then lower it. Keep your hips stacked and lifted."],
+  [/side plank/i, "Lie on your side, elbow under shoulder, knees bent (or legs straight for the harder version). Lift your hips so your body forms a straight line. Keep hips stacked, don't sag or roll forward. Breathe steadily."],
+  [/knee drops/i, "Lie on your back, knees bent and together, arms out to the sides. Let both knees fall a short way to one side, then pull them back using your belly. Keep your shoulders on the floor and the range small."],
+  [/bear hold.*shoulder/i, "From a bear hold, slowly lift one hand to tap the opposite shoulder, then switch. Keep your hips and back still."],
+  [/bear hold/i, "On hands and knees, tuck your toes and lift your knees about an inch off the mat. Back flat, belly tight, breathe. Hold still."],
+  [/side-lying leg (raises|lifts)/i, "Lie on your side, hips stacked, bottom knee bent for support. Lift the top leg slowly, slightly behind you, then lower. Don't roll your hips backward."],
+  [/towel slides/i, "Lie on your back, knees bent, one foot on a towel on a smooth floor. Slide the foot slowly away and back, keeping your lower back still and your belly tight."],
+  [/sit-to-stand/i, "Sit on a chair, feet hip-width apart. Lean slightly forward and stand up by pushing through your heels, then sit down slowly with control. Keep your knees in line with your toes. Use the slow version for 3 s down."],
+  [/single-leg balance with reach/i, "Stand on one leg with a soft knee. Slowly reach the opposite hand forward or down toward the floor, then return upright. Use a wall or chair for support if needed."],
+  [/single-leg balance/i, "Stand on one leg next to a wall or chair, knee slightly soft, chest tall. Hold still and steady. With eyes closed, stay close to the wall and touch it if needed."],
+  [/clamshells/i, "Lie on your side, knees bent, feet together. Keep your feet touching and lift the top knee like a clamshell opening. Don't roll your hips back. Lower slowly."],
+  [/step-back lunge/i, "Stand tall, step one foot back and lower slightly into a shallow lunge. Push through the front foot to return. Keep your chest tall and your front knee in line with your toes."],
+  [/calf raises/i, "Stand holding a wall or chair, rise onto your toes, pause, and lower slowly."],
+  [/child'?s pose/i, "Kneel and sit your hips back toward your heels, arms reaching forward on the mat. Relax and breathe slowly. For the side reach version, walk both hands to one side."],
+  [/cat-camel/i, "On hands and knees, slowly round your back toward the ceiling, then slowly let it dip and lift your chest. Move gently and breathe."],
+  [/hip circles/i, "On hands and knees, draw slow circles with one knee, as if tracing a big circle on the floor. Switch directions and legs."],
+  [/thoracic rotation/i, "On hands and knees, place one hand behind your head. Rotate that elbow down toward the other arm, then up toward the ceiling, following it with your eyes. Move from your upper back."],
+  [/marching/i, "Stand tall and lift your knees one at a time slowly, as if marching. Keep your posture upright and your belly lightly tight."],
+  [/figure-4/i, "Lie on your back, knees bent. Cross one ankle over the opposite knee, then pull the lower thigh toward your chest until you feel the stretch in your glute. Keep your head relaxed."],
+  [/hamstring stretch/i, "Lie on your back (or sit tall), loop a towel around one foot and straighten the leg toward the ceiling until you feel a stretch behind the thigh. Keep the other leg relaxed and your back flat."],
+  [/hip flexor/i, "Kneel on one knee (pad it), the other foot forward. Tuck your tailbone slightly and shift your weight forward until you feel a stretch at the front of the back leg's hip. Keep your back neutral."],
+  [/knee-to-chest/i, "Lie on your back and gently pull one knee toward your chest with both hands. Keep the other leg relaxed. Breathe and switch sides."],
+  [/pigeon/i, "From hands and knees, slide one knee forward behind your wrist with the shin angled across, and extend the other leg back. Sit gently toward the floor, supported by a cushion if needed. Be gentle."],
+  [/quad stretch/i, "Lie on your side, bend the top knee and hold the ankle, drawing the heel toward your glute with the knee pointing down. Keep your hips stacked and your back neutral."],
+  [/open-book/i, "Lie on your side, knees bent, arms stretched out in front. Open the top arm like a book toward the other side, following with your eyes. Return slowly."],
+  [/thread-the-needle/i, "On hands and knees, slide one arm under your body across the floor, letting your shoulder and head rest on the mat. Return and switch."],
+  [/(spinal|supine) twist/i, "Lie on your back, knees bent. Drop both knees gently to one side while keeping your shoulders on the floor. Breathe, then switch. Go only as far as is comfortable."],
+  [/calf stretch/i, "Stand facing a wall, one foot back with the heel down and the leg straight. Lean forward until you feel the calf stretch."]
+];
+const openHow = new Set();
+function explain(name){ const m = EXPLAIN.find(e=>e[0].test(name)); return m ? m[1] : ""; }
+
 const store = {
   get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
@@ -188,9 +238,10 @@ function exRow(id, icon, name, amt, nChecks, note){
   const s = state();
   const ids = nChecks ? Array.from({length:nChecks}, (_,i)=>id+":"+i) : [id];
   const all = ids.every(k=>s[k]);
+  const tip = explain(name);
   const boxes = ids.map((k,i)=>`<label><input type="checkbox" data-id="${k}" ${s[k]?"checked":""}><span>${nChecks?i+1:"✓"}</span></label>`).join("");
   return `<div class="ex ${all?"done":""}"><div class="ic">${icon}</div>
-    <div class="t"><b>${name}</b><span>${amt}${note?" · "+note:""}</span></div><div class="checks">${boxes}</div></div>`;
+    <div class="t"><b>${name}</b><span>${amt}${note?" · "+note:""}</span>${tip?`<details class="how" data-n="${name}" ${openHow.has(name)?"open":""}><summary>How to</summary><p>${tip}</p></details>`:""}</div><div class="checks">${boxes}</div></div>`;
 }
 
 function render(){
@@ -252,6 +303,7 @@ function render(){
     `<button data-d="${i}" class="${i===sel?"sel":""} ${i===todayIdx?"today":""}"><span class="i">${x.icon}</span>Day ${i+1}</button>`).join("");
   $("#sub").textContent = `Cycle ${cycle} · Week ${week+1} of 4 · Suggested: ${wkVariantLabel}`;
 
+  document.querySelectorAll("details.how").forEach(el=>el.ontoggle=()=>el.open?openHow.add(el.dataset.n):openHow.delete(el.dataset.n));
   document.querySelectorAll("[data-id]").forEach(el=>el.onchange=()=>setDone(el.dataset.id, el.checked));
   document.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>{ variant=el.dataset.v; render(); });
   document.querySelectorAll("[data-m]").forEach(el=>el.onclick=()=>{ mode=el.dataset.m; store.set("mode",mode); render(); });
